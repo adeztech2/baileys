@@ -46,7 +46,7 @@ export default {
         block('Chatbot PM', 'AI chatbot replies to private messages.', onoff(settings.chatbotpm), `${prefix}chatbotpm on/off`),
         '',
         section('Protection'),
-        block('Auto-Answer Call', 'Answers calls with a greeting voice.', onoff(settings.autocall), `${prefix}autocall on/off`),
+        block('Auto-Answer Call', 'Answers calls with a greeting voice.', onoff(settings.autocall), `${prefix}callon / ${prefix}calloff`),
         block('Anti-Call', 'Rejects and blocks users who call the bot.', onoff(settings.anticall), `${prefix}anticall on/off`),
         block('Anti-Delete', 'Forwards deleted messages to your DM.', onoff(settings.antidelete), `${prefix}antidelete on/off`),
         block('Anti-Edit', 'Reports edited messages with the original text.', onoff(settings.antiedit), `${prefix}antiedit on/off`),
