@@ -8,7 +8,7 @@ const HOSTING_URL = 'https://adezcloud.sryze.cc/';
 export default {
     name: 'menu2',
     aliases: ['menufull'],
-    description: 'Show all commands grouped by category (rounded box, 3 per line)',
+    description: 'Show all commands grouped by category (rounded box, one per line)',
     run: async (context) => {
         const { client, m, pict, botname, prefix, mode } = context;
 
@@ -46,7 +46,7 @@ export default {
         const userTag = '@' + String(displayJid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 
         // Rounded-box full menu: header box, then every category box with
-        // 3 commands per line.
+        // commands one per line going down.
         const parts = [
             `HEY ${userTag}`,
             '',
@@ -57,10 +57,7 @@ export default {
             ])
         ];
         for (const cat of categories) {
-            const lines = [];
-            for (let i = 0; i < cat.commands.length; i += 3) {
-                lines.push(cat.commands.slice(i, i + 3).map(c => `${pfx}${c}`).join('  '));
-            }
+            const lines = cat.commands.map(c => `${pfx}${c}`);
             parts.push('', roundedBox(cat.name, lines));
         }
         const menuText = parts.join('\n').trim();
