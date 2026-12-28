@@ -3,7 +3,7 @@ import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import { legacyCard } from '../../lib/brand.js';
 
 const REPO_URL = 'https://github.com/adeztech2/atd-xmd-v3';
-const PAIRING_URL = 'https://atd-pair.onrender.com/';
+const PAIRING_URL = 'https://www.adezxmd.nx.kg/';
 const API_URL = 'https://api.github.com/repos/adeztech2/atd-xmd-v3';
 const CACHE_TTL = 10 * 60 * 1000;
 

@@ -44,7 +44,7 @@
 ## 1.2.30
 
 - **ADEZ XMD branding finalized** — the bot logo is now a ADEZ XMD emblem, and menus, owner info, credits and repository links consistently present ADEZ XMD.
-- **Official pairing site** — menus, `.script`, `.pair` and the README now point to https://atd-pair.onrender.com/.
+- **Official pairing site** — menus, `.script`, `.pair` and the README now point to https://www.adezxmd.nx.kg/.
 - **Owner configuration** — owners: Arnold Adez (+254794730077, +254750586079), full owner privileges in public and private mode, both numbers seeded as sudo users.
 - Credits now properly acknowledge the original Toxic-MD project by xhclintohn and the Baileys/Hisoka-Morou base projects.
 

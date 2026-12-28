@@ -4,7 +4,7 @@ import { DateTime } from 'luxon';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { BRAND, version, row, rule, sectionRaw, footer, menuHead, commandList, timeGreeting } from '../../lib/brand.js';
 
-const HOSTING_URL = 'https://atd-pair.onrender.com/';
+const HOSTING_URL = 'https://www.adezxmd.nx.kg/';
 
 export default {
     name: 'menu2',

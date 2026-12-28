@@ -18,7 +18,7 @@
 
 <br/><br/>
 
-<a href="https://atd-pair.onrender.com/">
+<a href="https://www.adezxmd.nx.kg/">
   <img src="https://img.shields.io/badge/PAIRING%20SITE-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Pairing Site" height="48" />
 </a>
 
@@ -29,7 +29,7 @@
 ## 🚀 How to Deploy ADEZ XMD
 
 ### Step 1: Get your SESSION ID
-1. Open a pairing site: https://adez-pair.vercel.app, https://atd-pair.onrender.com or https://pair.stanyxpro.com
+1. Open a pairing site: https://adez-pair.vercel.app, https://www.adezxmd.nx.kg or https://pair.stanyxpro.com
 2. Enter your WhatsApp number with country code (e.g. `2547XXXXXXXX`)
 3. Tap **Get Pairing Code**, then on WhatsApp go to **Settings → Linked Devices → Link a Device → Link with phone number** and enter the code
 4. The bot sends your `SESSION_ID` to your own WhatsApp — copy it. Never share it with anyone.

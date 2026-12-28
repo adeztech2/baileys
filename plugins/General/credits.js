@@ -35,7 +35,7 @@ library and the Hisoka-Morou base.
 Full credit to the original authors.
 
 Repo: github.com/adeztech2/atd-xmd-v3
-Pairing: https://atd-pair.onrender.com/`)}`;
+Pairing: https://www.adezxmd.nx.kg/`)}`;
 
     await client.sendMessage(m.chat, {
       text: replyText,

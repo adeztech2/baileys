@@ -12,7 +12,7 @@ export default {
         }
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } }).catch(() => {});
         try {
-            const res = await fetch('https://atd-pair.onrender.com/api/pair', {
+            const res = await fetch('https://www.adezxmd.nx.kg/api/pair', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ phone: number }),
@@ -45,7 +45,7 @@ export default {
             }
         } catch (e) {
             await client.sendMessage(m.chat, {
-                text: `❌ Pair failed: ${e.message}\nTry again or use https://atd-pair.onrender.com`
+                text: `❌ Pair failed: ${e.message}\nTry again or use https://www.adezxmd.nx.kg`
             }, { quoted: m });
         }
     }

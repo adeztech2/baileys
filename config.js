@@ -8,7 +8,7 @@ export const config = {
   brand: process.env.BRAND || 'Adez Tech Nexus',
   prefix: process.env.PREFIX || '.',
   mode: process.env.MODE || 'public',
-  websiteUrl: process.env.WEBSITE_URL || 'https://atd-pair.onrender.com/',
+  websiteUrl: process.env.WEBSITE_URL || 'https://www.adezxmd.nx.kg/',
   sessionId: process.env.SESSION_ID || '',
   pairNumber: (process.env.PAIR_NUMBER || '').replace(/\D/g, ''),
   authDir: process.env.AUTH_DIR || 'auth',
