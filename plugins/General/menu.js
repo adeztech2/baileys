@@ -210,8 +210,9 @@ Text after "${commandName}" was ignored.
             const payload = {
                 interactiveMessage: {
                     header: {
-                        title: botname || BRAND.name,
-                        subtitle: BRAND.tagline,
+                        // No title/subtitle here: the pic card (location
+                        // name/address below) already shows ADEZ XMD /
+                        // tagline; a header title duplicates it above HEY.
                         hasMediaAttachment: true,
                         locationMessage: {
                             degreesLatitude: 0,
