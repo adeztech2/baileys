@@ -14,7 +14,7 @@ import { getCommandCategories } from '../../lib/menuCommands.js';
 import { openMenuSession } from '../../lib/menuSession.js';
 import { BRAND, timeGreeting, row, rule, footer, menuHead, note, ICON } from '../../lib/brand.js';
 import { getRandomMenuPict } from '../../lib/menuImage.js';
-import { botPicture, botThumbnail } from '../../lib/buttons.js';
+import { botPicture } from '../../lib/buttons.js';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -24,16 +24,6 @@ const getTimeGreeting = () => {
 
 // Menu header/image links to ADEZCLOUD.
 const HOSTING_URL = 'https://adezcloud.sryze.cc/';
-
-const locationQuoted = (pushName) => ({
-    key: { participant: '0@s.whatsapp.net', remoteJid: 'status@broadcast' },
-    message: {
-        locationMessage: {
-            name: `Hi ${pushName || 'User'}`,
-            jpegThumbnail: botThumbnail() || ''
-        }
-    }
-});
 
 const registerCategoryHandler = async (client, m, categories) => {
     // Interactive category picker routed through the hardened menu-session
@@ -191,7 +181,12 @@ Text after "${commandName}" was ignored.
                 `• ${prefix}privacymenu
 ` + rule() + '\n' + footer(BRAND.taglines.menu);
             await client.sendMessage(m.chat, {
-                text: iosMenuText, mentions: [displayJid]
+                text: iosMenuText, mentions: [displayJid],
+                contextInfo: { externalAdReply: {
+                    title: botname || BRAND.name, body: BRAND.tagline,
+                    mediaType: 1, mediaUrl: '', thumbnail: menuPict,
+                    sourceUrl: HOSTING_URL, showAdAttribution: false,
+                    renderLargerThumbnail: true } }
             });
             return;
         }
@@ -210,7 +205,6 @@ Text after "${commandName}" was ignored.
                     }
                 ]
             }));
-            const quoted = locationQuoted(m.pushName);
             const payload = {
                 interactiveMessage: {
                     header: {
@@ -236,14 +230,6 @@ Text after "${commandName}" was ignored.
                                 })
                             }
                         ],
-                        messageParamsJson: JSON.stringify({
-                            limited_time_offer: {
-                                text: 'ADEZ XMD — deploy on ADEZCLOUD',
-                                url: HOSTING_URL,
-                                copy_code: 'adezcloud.sryze.cc',
-                                expiration_time: Date.now() + (24 * 60 * 60 * 1000)
-                            },
-                        })
                     },
                     contextInfo: {
                         mentionedJid: [displayJid],
@@ -251,18 +237,20 @@ Text after "${commandName}" was ignored.
                         statusAttributions: [],
                         forwardingScore: 1,
                         isForwarded: true,
+                        // Big bot pic, thumbnail only (not downloadable):
+                        // full-size logo + renderLargerThumbnail, tap opens
+                        // ADEZCLOUD. No quoted location (small thumb) and no
+                        // limited-time-offer card, both suppress this card.
                         externalAdReply: {
                             title: botname || BRAND.name,
                             body: BRAND.tagline,
                             mediaType: 1,
-                            thumbnail: botThumbnail() || menuPict,
+                            mediaUrl: '',
+                            thumbnail: menuPict,
                             sourceUrl: HOSTING_URL,
                             showAdAttribution: false,
                             renderLargerThumbnail: true
-                        },
-                        quotedMessage: quoted.message,
-                        participant: quoted.key.participant,
-                        stanzaId: 'status@broadcast'
+                        }
                     }
                 }
             };
@@ -326,7 +314,7 @@ Text after "${commandName}" was ignored.
                             title: botname || BRAND.name,
                             body: BRAND.tagline,
                             mediaType: 1,
-                            thumbnail: botThumbnail() || menuPict,
+                            thumbnail: menuPict,
                             mediaUrl: '',
                             sourceUrl: HOSTING_URL,
                             showAdAttribution: false,
