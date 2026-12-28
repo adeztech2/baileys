@@ -19,8 +19,7 @@ export default {
 
         const senderName = m.pushName || m.sender.split('@')[0].split(':')[0];
         const menuTextParts = [
-            `*👑 ${BRAND.upper} · FULL MENU*`,
-            rule(),
+                        rule(),
             `Hello, *${senderName}* — ${timeGreeting().toLowerCase()}.`,
             ...menuHead({ senderName, prefix, mode, totalCommands: total }),
             rule()

@@ -75,8 +75,7 @@ Top ${users.length} active users:
 `;
                 mentions.push(u.jid);
             });
-            text += `
-> 👑 *ADEZ XMD*`;
+            text += ``;
 
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } }).catch(() => {});
             await client.sendMessage(m.chat, { text, mentions });

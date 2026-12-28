@@ -32,8 +32,7 @@ Use .close to cancel & close now.`)}`);
             m.reply(`${legacyCard(`CLOSED`, `Group closed. Only admins can send messages.`)}`);
         } catch (e) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            m.reply(`Failed to close group: ${e.message?.slice(0, 60)}
-> 👑 *ADEZ XMD*`);
+            m.reply(`Failed to close group: ${e.message?.slice(0, 60)}`);
         }
     });
 };

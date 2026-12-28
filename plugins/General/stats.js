@@ -97,7 +97,7 @@ export default {
 ` +
                 `━━━━━━━━━━
 ` +
-                `> 👑 *ADEZ XMD*`;
+                ``;
 
             await client.sendMessage(m.chat, { react: { text: '📊', key: m.reactKey } });
             await client.sendMessage(m.chat, { text });

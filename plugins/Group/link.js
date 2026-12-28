@@ -27,7 +27,7 @@ export default async (context) => {
 ` +
         `━━━━━━━━━━
 ` +
-        `> 👑 *ADEZ XMD*`;
+        ``;
 
       let sent = false;
       try {

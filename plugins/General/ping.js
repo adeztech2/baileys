@@ -35,44 +35,13 @@ export default {
                 return [d && `${d}d`, h && `${h}h`, min && `${min}m`, s && `${s}s`].filter(Boolean).join(' ') || '0s';
             };
 
-            const mem = process.memoryUsage();
-            const usedMB = (mem.heapUsed / 1024 / 1024).toFixed(2);
-            const displayName = m.pushName || m.sender.split('@')[0].split(':')[0];
-            const platform = await detectHostingPlatform(getPlatform());
-            const connected = !!(client?.user?.id);
-
-            const text = card({
-                module: 'PING',
-                body: [
-                    `Hello, *${displayName}* — ${timeGreeting().toLowerCase()}.`,
-                    '',
-                    section('Performance'),
-                    row('Latency', latency > 0 ? `${latency} ms` : 'instant (<1 ms)', '⚡'),
-                    row('Uptime', formatUptime(process.uptime()), '⏱'),
-                    '',
-                    section('System'),
-                    row('Memory', `${usedMB} MB`, '💾'),
-                    row('Node.JS', process.version, '🟢'),
-                    row('Platform', platform, '🐧'),
-                    row('Connection', connected ? '✅ Connected' : '❌ Disconnected', '📡'),
-                    '',
-                    connected ? '💚 *Bot is running smoothly.*' : '⚠️ *Connection issue detected.*',
-                    '',
-                    row('Prefix', prefix || '.', '⌨️')
-                ],
-                tagline: BRAND.taglines.ping
-            });
+            const text = `⚡ *Latency:* ${latency > 0 ? latency + ' ms' : 'instant (<1 ms)'}
+⏱ *Uptime:* ${formatUptime(process.uptime())}`;
 
             await sendInteractive(client, m, text);
             await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         } catch (error) {
-            await sendInteractive(client, m,
-                `*❌ ${BRAND.upper} · PING*
-` + rule() + '\n' +
-                `*❌ FAILED*
-
-${error.message}
-` + rule() + '\n' + footer(''));
+            await sendInteractive(client, m, `❌ Ping failed: ${error.message}`);
         }
     }
 };

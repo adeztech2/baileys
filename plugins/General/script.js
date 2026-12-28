@@ -6,7 +6,6 @@ const REPO_URL = 'https://github.com/adeztech2/atd-xmd-v3';
 const PAIRING_URL = 'https://atd-pair.onrender.com/';
 const API_URL = 'https://api.github.com/repos/adeztech2/atd-xmd-v3';
 const CACHE_TTL = 10 * 60 * 1000;
-const FOOTER = '👑 *ADEZ XMD*';
 
 let repoCache = null; // { at: number, data: { stars, forks, createdAt, updatedAt, owner, htmlUrl } }
 

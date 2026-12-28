@@ -6,7 +6,6 @@ const getCategoryText = (category) => {
     const cmds = category.commands || [];
     if (!cmds.length) return null;
     return (
-        `${ICON.menu} *${BRAND.upper} · ${category.name}*\n` +
         rule() + '\n' +
         sectionRaw(`${category.name} — ${cmds.length} commands`) + '\n' +
         cmds.map(cmd => `• *${cmd}*`).join('\n') + '\n' +
@@ -29,7 +28,6 @@ export default {
         const renderMenu = () => ({
             image: pict,
             caption:
-                `${ICON.menu} *${BRAND.upper} · MENU*\n` +
                 rule() + '\n' +
                 `*${BRAND.name.toUpperCase()}* — _${BRAND.tagline}_\n` +
                 menuHead({ senderName, prefix, mode, totalCommands: total }).join('\n') + '\n' +

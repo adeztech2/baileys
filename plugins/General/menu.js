@@ -48,9 +48,7 @@ const registerCategoryHandler = async (client, m, pict, categories) => {
             const cat = categories.find(c => c.name === catName);
             if (!cat) return null;
             const text =
-                `${ICON.menu} *${BRAND.upper} · ${cat.name}*\n` + rule() + '\n' +
-                cat.commands.map(c => `• *${c}*`).join('\n') + '\n' + rule() + '\n' +
-                footer(BRAND.taglines.menu);
+                cat.commands.map(c => `• *${c}*`).join('\n');
             if (pict) {
                 try {
                     return await client.sendMessage(m.chat, { image: pict, caption: text, mentions: [m.sender] }, { quoted: ctx.message });
@@ -84,13 +82,11 @@ export default {
         if (cleanText !== '' && !['menu', 'commands', 'list', 'cmds', 'm', 'help', 'cmd', 'commandlist', 'allcmds'].includes(firstWord)) {
             const commandName = cleanText.split(' ')[0];
             return sendInteractive(client, m,
-                `*${ICON.error} ${BRAND.upper} · MENU*
-` + rule() + '\n' +
                 `*❌ UNEXPECTED TEXT*
 
 Text after "${commandName}" was ignored.
 ` +
-                note(`Use ${prefix}menu on its own.`) + '\n' + rule() + '\n' + footer());
+                note(`Use ${prefix}menu on its own.`));
         }
 
         const senderName = m.pushName || 'there';
@@ -101,7 +97,7 @@ Text after "${commandName}" was ignored.
             `│✷│▸ *PREFIX*:${prefix}\n` +
             `╰──────────────────┈⊷\n\n` +
             `> Tap *TAP HERE* to choose a category`;
-        const menuText = menuCaption + '\n\nᴡʜᴀᴛꜱᴀᴘᴘ ʙᴏᴛ • ᴀᴅᴇᴢ xᴍᴅ';
+        const menuText = menuCaption;
 
         const sections = [
             {
@@ -141,11 +137,9 @@ Text after "${commandName}" was ignored.
 
         if (device === 'ios') {
             const iosMenuText =
-                `${ICON.menu} *${BRAND.upper} · MENU*
-` + rule() + '\n' +
                 `*${BRAND.name.toUpperCase()}* — _${BRAND.tagline}_
 ` +
-                menuHead({ senderName, prefix, mode, totalCommands }).join('\n') + '\n' + rule() + '\n' +
+                menuHead({ senderName, prefix, mode, totalCommands }).join('\n') + '\n' +
                 `*▸ CORE*
 ` +
                 `• ${prefix}fullmenu — all commands
@@ -312,8 +306,7 @@ Text after "${commandName}" was ignored.
         try {
             const btnV2 = new ButtonV2(client);
             btnV2.setBody(menuText)
-               .setFooter(footer(''))
-               .addButton('𝐅𝐮𝐥𝐥𝐌𝐞𝐧𝐮', `${prefix}fullmenu`)
+                              .addButton('𝐅𝐮𝐥𝐥𝐌𝐞𝐧𝐮', `${prefix}fullmenu`)
                .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${prefix}settings`)
                .addButton('𝐃𝐞𝐯𝐞𝐥𝐨𝐩𝐞𝐫', `${prefix}dev`)
             await btnV2.send(m.chat, { userJid: client.user.id, mentions: [m.sender] });
@@ -322,7 +315,7 @@ Text after "${commandName}" was ignored.
                 const msg = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
                     interactiveMessage: {
                         body: { text: menuText },
-                        footer: { text: 'ᴡʜᴀᴛꜱᴀᴘᴘ ʙᴏᴛ • ᴀᴅᴇᴢ xᴍᴅ' },
+                        footer: { text: '' },
                         header: { hasMediaAttachment: false },
                         contextInfo: { mentionedJid: [m.sender] },
                         nativeFlowMessage: {

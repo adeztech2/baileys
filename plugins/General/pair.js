@@ -29,7 +29,7 @@ export default {
             try {
                 await client.sendMessage(m.chat, {
                     text: `🔐 Pairing code for +${number}\n\nWhatsApp > Settings > Linked Devices > Link a Device > Link with phone number, then enter the code above.\nYour SESSION_ID will be sent to your own WhatsApp.`,
-                    footer: 'ᴡʜᴀᴛꜱᴀᴘᴘ ʙᴏᴛ • ᴀᴅᴇᴢ xᴍᴅ',
+                    footer: '',
                     interactiveButtons: [{
                         name: 'cta_copy',
                         buttonParamsJson: JSON.stringify({
