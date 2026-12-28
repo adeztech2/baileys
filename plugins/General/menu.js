@@ -23,9 +23,8 @@ const getTimeGreeting = () => {
     }
 };
 
-const HOSTING_URL = 'https://atd-pair.onrender.com/';
-// Official ADEZ XMD WhatsApp Channel — main menu external URL button.
-const CHANNEL_URL = 'https://whatsapp.com/channel/0029VbEd5oaFcowAOEmPku1R';
+// Menu header/image links to ADEZCLOUD.
+const HOSTING_URL = 'https://adezcloud.sryze.cc/';
 
 const locationQuoted = (pushName) => ({
     key: { participant: '0@s.whatsapp.net', remoteJid: 'status@broadcast' },
@@ -228,24 +227,6 @@ Text after "${commandName}" was ignored.
                                 buttonParamsJson: '{"has_multiple_buttons":true}'
                             },
                             {
-                                name: 'cta_url',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: 'Official Pairing',
-                                    url: HOSTING_URL,
-                                    merchant_url: HOSTING_URL,
-                                    has_multiple_buttons: true
-                                })
-                            },
-                            {
-                                name: 'cta_url',
-                                buttonParamsJson: JSON.stringify({
-                                    display_text: '📢 WhatsApp Channel',
-                                    url: CHANNEL_URL,
-                                    merchant_url: CHANNEL_URL,
-                                    has_multiple_buttons: true
-                                })
-                            },
-                            {
                                 name: 'single_select',
                                 buttonParamsJson: JSON.stringify({
                                     title: 'TAP HERE',
@@ -256,14 +237,14 @@ Text after "${commandName}" was ignored.
                         ],
                         messageParamsJson: JSON.stringify({
                             limited_time_offer: {
-                                text: 'ADEZ XMD — official WhatsApp pairing site',
+                                text: 'ADEZ XMD — deploy on ADEZCLOUD',
                                 url: HOSTING_URL,
-                                copy_code: 'atd-pair.onrender.com',
+                                copy_code: 'adezcloud.sryze.cc',
                                 expiration_time: Date.now() + (24 * 60 * 60 * 1000)
                             },
                             bottom_sheet: {
                                 in_thread_buttons_limit: 2,
-                                divider_indices: [1, 2, 3, 4, 5, 999],
+                                divider_indices: [1, 2, 3, 999],
                                 list_title: 'Select Menu',
                                 button_title: 'Tap Here!'
                             },
@@ -327,14 +308,6 @@ Text after "${commandName}" was ignored.
                                     })
                                 },
                                 {
-                                    name: 'cta_url',
-                                    buttonParamsJson: JSON.stringify({
-                                        display_text: '📢 WhatsApp Channel',
-                                        url: CHANNEL_URL,
-                                        merchant_url: CHANNEL_URL
-                                    })
-                                },
-                                {
                                     name: 'single_select',
                                     buttonParamsJson: JSON.stringify({
                                         title: 'TAP HERE',
@@ -359,7 +332,7 @@ Text after "${commandName}" was ignored.
                             mediaType: 1,
                             thumbnail: menuPict,
                             mediaUrl: '',
-                            sourceUrl: BRAND.repo,
+                            sourceUrl: HOSTING_URL,
                             showAdAttribution: false,
                             renderLargerThumbnail: true }
                     }
