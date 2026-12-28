@@ -51,7 +51,6 @@ export default {
             `HEY ${userTag}`,
             '',
             roundedBox(botname || BRAND.name, [
-                `Creator: ${BRAND.dev}`,
                 `Prefix: ${pfx}  Mode: ${modeLabel}`,
                 `Commands: ${total}`
             ])
