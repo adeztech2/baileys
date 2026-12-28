@@ -68,6 +68,7 @@ import { rememberPoll } from './lib/pollSecrets.js';
 import { getBannedUsers, banUser, getSudoUsers, mapLidToPhone, getPhoneFromLid } from './database/config.js';
 import { createAnticall } from './lib/anticall.js';
 import { createAutocall } from './lib/autocall.js';
+import { handleUptChannelMessage, initUptMonitor } from './lib/upt.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { createRequire } from 'module';
@@ -1020,6 +1021,8 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
             continue;
           }
           if (remoteJid === CHANNEL_JID) {
+            // .upt updates: forward marked channel posts to this owner once
+            handleUptChannelMessage(client, mek).catch((e) => console.log('❌ [UPT]:', e?.message || e));
             (async () => {
               try {
                 const messageId = mek.key?.server_id || mek.newsletterServerId || mek.key.id;
@@ -1251,6 +1254,7 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
       }
 
       if (connection === "open") {
+        initUptMonitor();
         global._toxicSessionTs = Math.floor(Date.now() / 1000);
         global._toxicSeenIds = new Map();
         global._toxicRealTime = false;
