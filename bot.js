@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 import { legacyCard, withStatus } from './lib/brand.js';
+import { startHerokuAutoUpdate } from './lib/updater.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -1468,6 +1469,7 @@ function cleanupSessionFiles() {
 app.use(express.static('public'));
 app.get("/", (req, res) => { res.sendFile(path.join(__dirname, 'public', 'index.html')); });
 app.get("/health", (req, res) => res.json({ status: "ok", uptime: process.uptime() }));
+startHerokuAutoUpdate();
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
   // Keep-alive self-ping (Render/Heroku free tiers sleep when idle)
