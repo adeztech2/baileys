@@ -12,7 +12,7 @@ import { ButtonV2 } from '@whiskeysockets/baileys';
 import { getGreeting } from '../../lib/language.js';
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { openMenuSession } from '../../lib/menuSession.js';
-import { BRAND, timeGreeting, row, rule, footer, menuHead, note, ICON } from '../../lib/brand.js';
+import { BRAND, timeGreeting, row, rule, footer, menuHead, note, ICON, roundedBox } from '../../lib/brand.js';
 import { getRandomMenuPict } from '../../lib/menuImage.js';
 import { botPicture } from '../../lib/buttons.js';
 
@@ -25,7 +25,7 @@ const getTimeGreeting = () => {
 // Menu header/image links to ADEZCLOUD.
 const HOSTING_URL = 'https://adezcloud.sryze.cc/';
 
-const registerCategoryHandler = async (client, m, categories) => {
+const registerCategoryHandler = async (client, m, categories, prefix = '.') => {
     // Interactive category picker routed through the hardened menu-session
     // engine (batch-safe, LID-aware, deduped, expiring, never silently fails).
     await openMenuSession(client, m, {
@@ -36,8 +36,7 @@ const registerCategoryHandler = async (client, m, categories) => {
             const catName = selectedId.replace('menu_cat_', '');
             const cat = categories.find(c => c.name === catName);
             if (!cat) return null;
-            const text =
-                cat.commands.map(c => `• *${c}*`).join('\n');
+            const text = roundedBox(cat.name, cat.commands.map(c => `${prefix || '.'}${c}`));
             // Category menus are text only — no bot pic (main menu keeps logo).
             return client.sendMessage(m.chat, { text, mentions: [m.sender] });
         }
@@ -257,7 +256,7 @@ Text after "${commandName}" was ignored.
             await client.relayMessage(m.chat, payload, {
                 messageId: randomUUID()
             });
-            await registerCategoryHandler(client, m, categories);
+            await registerCategoryHandler(client, m, categories, prefix);
             sentFancy = true;
         } catch (e) {
             sentFancy = false;

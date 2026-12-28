@@ -1,17 +1,11 @@
 import { getCommandCategories } from '../../lib/menuCommands.js';
 import { openMenuSession, invalidChoiceHint, quotedContextOf } from '../../lib/menuSession.js';
-import { BRAND, rule, sectionRaw, footer, menuHead, timeGreeting, ICON } from '../../lib/brand.js';
+import { BRAND, rule, sectionRaw, footer, menuHead, timeGreeting, ICON, roundedBox } from '../../lib/brand.js';
 
-const getCategoryText = (category) => {
+const getCategoryText = (category, prefix = '.') => {
     const cmds = category.commands || [];
     if (!cmds.length) return null;
-    return (
-        rule() + '\n' +
-        sectionRaw(`${category.name} — ${cmds.length} commands`) + '\n' +
-        cmds.map(cmd => `• *${cmd}*`).join('\n') + '\n' +
-        rule() + '\n' +
-        footer(BRAND.taglines.menu)
-    );
+    return roundedBox(category.name, cmds.map(cmd => `${prefix || '.'}${cmd}`));
 };
 
 export default {
@@ -64,7 +58,7 @@ export default {
             ttlMs: 10 * 60 * 1000,
             onPick: async (n) => {
                 const category = categories[n - 1];
-                const caption = category ? getCategoryText(category) : null;
+                const caption = category ? getCategoryText(category, prefix) : null;
                 if (!caption) {
                     // out-of-range number → graceful branded hint
                     return client.sendMessage(m.chat, { text: invalidChoiceHint(categories.length), mentions: [m.sender] }).catch(() => null);
