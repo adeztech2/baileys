@@ -3,7 +3,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
-import { legacyCard } from './lib/brand.js';
+import { legacyCard, withStatus } from './lib/brand.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -908,6 +908,19 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
       client._stealthPatched = true;
       const _origSend = client.sendMessage.bind(client);
       client.sendMessage = async function (jid, content, options) {
+        // Central status emoji: ✅ success / ❌ error-restricted on every
+        // text/caption response (not reactions, deletes, edits, polls,
+        // status or channel posts).
+        try {
+          if (content && jid !== 'status@broadcast' && !String(jid).endsWith('@newsletter')
+              && !content.react && !content.delete && !content.edit && !content.poll) {
+            if (typeof content.text === 'string' && content.text.trim()) {
+              content = { ...content, text: withStatus(content.text) };
+            } else if (typeof content.caption === 'string' && content.caption.trim()) {
+              content = { ...content, caption: withStatus(content.caption) };
+            }
+          }
+        } catch {}
         const result = await _origSend(jid, content, options);
         try {
           const st = getCachedSettingsSync() || {};
