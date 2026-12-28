@@ -9,6 +9,7 @@ const __dirname = dirname(__filename);
 import { botname } from '../../config/settings.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { getGreeting } from '../../lib/language.js';
+import { voiceNoteMessage } from '../../lib/audioFormat.js';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -92,12 +93,7 @@ help, which you probably do.`)}`;
       for (const audioPath of possibleAudioPaths) {
         try {
           if (fs.existsSync(audioPath)) {
-            await client.sendMessage(m.chat, {
-              audio: { url: audioPath },
-              ptt: true,
-              mimetype: 'audio/mpeg',
-              fileName: 'adez-xmd-alive.mp3'
-            });
+            await client.sendMessage(m.chat, await voiceNoteMessage(audioPath));
             break;
           }
         } catch (err) {}

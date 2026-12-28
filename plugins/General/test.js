@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { sendInteractive } from '../../lib/sendInteractive.js';
 import { legacyCard } from '../../lib/brand.js';
+import { voiceNoteMessage } from '../../lib/audioFormat.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -38,12 +39,7 @@ Just use .test.`)}` }, { mentions: [m.sender] });
 
       if (audioPath) {
         console.log(`✅ Found audio file at: ${audioPath}`);
-        await client.sendMessage(m.chat, {
-          audio: { url: audioPath },
-          ptt: true,
-          mimetype: 'audio/mpeg',
-          fileName: 'test.mp3'
-        });
+        await client.sendMessage(m.chat, await voiceNoteMessage(audioPath));
       } else {
         console.error('❌ Audio file not found at any of the following paths:', possibleAudioPaths);
         await sendInteractive(client, m, `${legacyCard(`FAILED`, `Couldn't find test.mp3 in

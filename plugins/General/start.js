@@ -10,6 +10,7 @@ import { getSettings } from '../../database/config.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
 import { botPicture } from '../../lib/buttons.js';
+import { voiceNoteMessage } from '../../lib/audioFormat.js';
 
 export default {
     name: 'start',
@@ -42,9 +43,7 @@ export default {
             }
             if (possibleFiles.length > 0) {
                 const randomFile = possibleFiles[Math.floor(Math.random() * possibleFiles.length)];
-                await client.sendMessage(m.chat, {
-                    audio: { url: randomFile }, ptt: true, mimetype: 'audio/mpeg', fileName: 'adez-xmd-start.mp3'
-                });
+                await client.sendMessage(m.chat, await voiceNoteMessage(randomFile));
             }
         }
 

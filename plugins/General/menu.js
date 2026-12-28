@@ -15,6 +15,7 @@ import { openMenuSession } from '../../lib/menuSession.js';
 import { BRAND, timeGreeting, row, rule, footer, menuHead, note, ICON, roundedBox } from '../../lib/brand.js';
 import { getRandomMenuPict } from '../../lib/menuImage.js';
 import { botPicture, botThumbnail } from '../../lib/buttons.js';
+import { voiceNoteMessage } from '../../lib/audioFormat.js';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -346,9 +347,6 @@ Text after "${commandName}" was ignored.
         const randomFile = possibleFiles[Math.floor(Math.random() * possibleFiles.length)];
         await new Promise(resolve => setTimeout(resolve, 500));
         try {
-            const audioBuffer = fs.readFileSync(randomFile);
-            await client.sendMessage(m.chat, { audio: audioBuffer, ptt: true, mimetype: 'audio/mpeg', fileName: 'adez-xmd-menu.m4a' });
-        } catch {
-            await client.sendMessage(m.chat, { audio: { url: randomFile }, ptt: true, mimetype: 'audio/mpeg', fileName: 'adez-xmd-menu.m4a' });
-        }
+            await client.sendMessage(m.chat, await voiceNoteMessage(randomFile));
+        } catch {}
     } };
