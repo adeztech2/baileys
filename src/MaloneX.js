@@ -67,9 +67,10 @@ cleanupOldMessages();
 
 let _toxicPict = Buffer.alloc(0);
 try {
-    _toxicPict = fs.readFileSync(path.resolve(__dirname, '../Malone.jpg'));
+    _toxicPict = fs.readFileSync(path.resolve(__dirname, '../assets/botpic.jpg'));
 } catch (e) {
-    _toxicPict = Buffer.alloc(0);
+    try { _toxicPict = Buffer.from(fs.readFileSync(path.resolve(__dirname, '../assets/botpic.jpg.b64'), 'utf8').trim(), 'base64'); }
+    catch { _toxicPict = Buffer.alloc(0); }
 }
 setInterval(() => cleanupOldMessages(), 12 * 60 * 60 * 1000);
 

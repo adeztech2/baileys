@@ -15,6 +15,7 @@ import { getCommandCategories } from '../../lib/menuCommands.js';
 import { openMenuSession } from '../../lib/menuSession.js';
 import { BRAND, timeGreeting, row, rule, footer, menuHead, note, ICON } from '../../lib/brand.js';
 import { getRandomMenuPict } from '../../lib/menuImage.js';
+import { botPicture, botThumbnail } from '../../lib/buttons.js';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -31,7 +32,7 @@ const locationQuoted = (pushName) => ({
     message: {
         locationMessage: {
             name: `Hi ${pushName || 'User'}`,
-            jpegThumbnail: ''
+            jpegThumbnail: botThumbnail() || ''
         }
     }
 });
@@ -71,7 +72,7 @@ export default {
         // Menu image rotation: one approved brand image per .menu execution,
         // never repeating the immediately previous one (see lib/menuImage.js).
         // The permanent bot logo (context.pict) stays untouched everywhere else.
-        const menuPict = null; // bot picture removed
+        const menuPict = botPicture() || (pict?.length ? pict : null); // ADEZ XMD logo
 
         await client.sendMessage(m.chat, { react: { text: '👑', key: m.key } });
 
@@ -305,6 +306,8 @@ Text after "${commandName}" was ignored.
         if (!sentFancy) {
         try {
             const btnV2 = new ButtonV2(client);
+            if (menuPict) btnV2.setThumbnail(menuPict);
+            btnV2.setTitle(botname || BRAND.name);
             btnV2.setBody(menuText)
                               .addButton('𝐅𝐮𝐥𝐥𝐌𝐞𝐧𝐮', `${prefix}fullmenu`)
                .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${prefix}settings`)

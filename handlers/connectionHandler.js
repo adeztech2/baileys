@@ -9,6 +9,7 @@ import { ButtonV2 } from '@whiskeysockets/baileys';
 import { isToxicHosting } from '../lib/hostPlatform.js';
 import { buildUpdateReport } from '../lib/updateVerify.js';
 import { BRAND, rule, row, footer } from '../lib/brand.js';
+import { botPicture } from '../lib/buttons.js';
 
 const botName = process.env.BOTNAME || "ADEZ XMD";
 let hasSentStartMessage = false;
@@ -197,6 +198,8 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
         } else {
           try {
             const btnV2 = new ButtonV2(socket);
+            const logo = botPicture(); if (logo) btnV2.setThumbnail(logo);
+            btnV2.setTitle(BRAND.name);
             btnV2.setBody(`*${BRAND.name} is ready.*
 Pick an option below to get started.`)
                 .addButton('𝐌𝐞𝐧𝐮', `${effectivePrefix}menu`)

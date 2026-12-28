@@ -9,6 +9,7 @@ const __dirname = dirname(__filename);
 import { getSettings } from '../../database/config.js';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { ButtonV2 } from '@whiskeysockets/baileys';
+import { botPicture } from '../../lib/buttons.js';
 
 export default {
     name: 'start',
@@ -89,6 +90,8 @@ Pick something useful below.`)}`;
 
         try {
             const btnV2 = new ButtonV2(client);
+            const logo = botPicture() || (pict?.length ? pict : null); if (logo) btnV2.setThumbnail(logo);
+            btnV2.setTitle(botname || 'ADEZ XMD');
             btnV2.setBody(bodyText)
 
                .addButton('𝐌𝐞𝐧𝐮', `${effectivePrefix}menu`)
