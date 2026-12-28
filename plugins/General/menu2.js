@@ -1,37 +1,69 @@
 import { prepareWAMessageMedia } from '@whiskeysockets/baileys';
 import sharp from 'sharp';
-import { DateTime } from 'luxon';
 import { getCommandCategories } from '../../lib/menuCommands.js';
-import { BRAND, version, row, rule, sectionRaw, footer, menuHead, commandList, timeGreeting } from '../../lib/brand.js';
+import { BRAND, roundedBox } from '../../lib/brand.js';
 
-const HOSTING_URL = 'https://www.adezxmd.nx.kg/';
+const HOSTING_URL = 'https://adezcloud.sryze.cc/';
 
 export default {
     name: 'menu2',
     aliases: ['menufull'],
-    description: 'Show all commands grouped by category (link preview style)',
+    description: 'Show all commands grouped by category (rounded box, 3 per line)',
     run: async (context) => {
         const { client, m, pict, botname, prefix, mode } = context;
 
         await client.sendMessage(m.chat, { react: { text: '👑', key: m.key } });
 
         const { categories, total } = await getCommandCategories();
+        const pfx = prefix || '.';
+        const modeLabel = String(mode || 'public').replace(/^./, c => c.toUpperCase());
 
-        const senderName = m.pushName || m.sender.split('@')[0].split(':')[0];
-        const menuTextParts = [
-                        rule(),
-            `Hello, *${senderName}* — ${timeGreeting().toLowerCase()}.`,
-            ...menuHead({ senderName, prefix, mode, totalCommands: total }),
-            rule()
+        // Greeting tags the user who typed .menu2: "HEY @2547..." with a
+        // real mention (LID senders resolved to their phone JID first).
+        let displayJid = m.sender;
+        if (displayJid && String(displayJid).endsWith('@lid')) {
+            try {
+                if (globalThis.resolvePhoneFromLid) {
+                    const ph = globalThis.resolvePhoneFromLid(displayJid);
+                    if (ph && !String(ph).endsWith('@lid')) {
+                        const n = String(ph).replace(/\D/g, '');
+                        if (n && n.length >= 7 && n.length <= 15) displayJid = n + '@s.whatsapp.net';
+                    }
+                }
+                if (String(displayJid).endsWith('@lid') && client?.signalRepository?.lidMapping?.getPNForLID) {
+                    const pn = await client.signalRepository.lidMapping.getPNForLID(displayJid).catch(() => null);
+                    if (pn && typeof pn === 'string' && String(pn).includes('@s.whatsapp.net')) {
+                        const n = pn.split('@')[0].replace(/\D/g, '');
+                        if (n && n.length >= 7 && n.length <= 15) displayJid = n + '@s.whatsapp.net';
+                    }
+                }
+                if (String(displayJid).endsWith('@lid') && m.key) {
+                    const alt = m.key.participantAlt || m.key.remoteJidAlt;
+                    if (alt && String(alt).endsWith('@s.whatsapp.net')) displayJid = alt;
+                }
+            } catch {}
+        }
+        const userTag = '@' + String(displayJid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
+
+        // Rounded-box full menu: header box, then every category box with
+        // 3 commands per line.
+        const parts = [
+            `HEY ${userTag}`,
+            '',
+            roundedBox(botname || BRAND.name, [
+                `Creator: ${BRAND.dev}`,
+                `Prefix: ${pfx}  Mode: ${modeLabel}`,
+                `Commands: ${total}`
+            ])
         ];
         for (const cat of categories) {
-            menuTextParts.push(sectionRaw(`${cat.name} (${cat.commands.length})`));
-            menuTextParts.push(commandList(cat.commands, { perLine: 3 }).join('\n'));
-            menuTextParts.push('');
+            const lines = [];
+            for (let i = 0; i < cat.commands.length; i += 3) {
+                lines.push(cat.commands.slice(i, i + 3).map(c => `${pfx}${c}`).join('  '));
+            }
+            parts.push('', roundedBox(cat.name, lines));
         }
-        menuTextParts.push(rule());
-        menuTextParts.push(footer(BRAND.taglines.menu));
-        const menuText = menuTextParts.join('\n').trim();
+        const menuText = parts.join('\n').trim();
 
         try {
             if (!pict?.length) throw new Error('no menu image');
@@ -63,7 +95,7 @@ export default {
                     thumbnailWidth: 736,
                     inviteLinkGroupTypeV2: 0,
                     contextInfo: {
-                        mentionedJid: [m.sender],
+                        mentionedJid: [displayJid],
                         groupMentions: [],
                         statusAttributions: [],
                         forwardingScore: 1,
@@ -76,7 +108,7 @@ export default {
         } catch {
             await client.sendMessage(m.chat, {
                 text: menuText,
-                mentions: [m.sender]
+                mentions: [displayJid]
             });
         }
     }
