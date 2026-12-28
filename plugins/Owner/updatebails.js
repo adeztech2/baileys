@@ -9,11 +9,7 @@ import { BRAND, rule, footer, note } from '../../lib/brand.js';
 const execAsync = promisify(exec);
 const BAILEYS_SPEC = '@whiskeysockets/baileys@github:xhclintohn/Baileys#test';
 
-const card = (body) => `*🚀 ${BRAND.upper} · BAILEYS UPDATE*
-${rule()}
-${body}
-${rule()}
-${footer(BRAND.taglines.update)}`;
+const card = (body) => `${body}`;
 
 function readBaileysVersion(root) {
     try {

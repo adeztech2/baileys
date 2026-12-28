@@ -11,8 +11,7 @@ export default async (context) => {
     const { client, m, args, prefix } = context;
         await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
 
-    const fmtMsg = (msg) => `${msg}
-> 👑 *ADEZ XMD*`;
+    const fmtMsg = (msg) => `${msg}`;
 
     try {
       const settings = await getSettings();

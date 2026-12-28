@@ -51,7 +51,6 @@ export default async (context) => {
                   `🔗 *Video*: ${videoUrl}
 ` +
                   `━━━━━━━━━━
-> 👑 *ADEZ XMD*
 ` +
                   `Powered by ADEZ XMD`;
 

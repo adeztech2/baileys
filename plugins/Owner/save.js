@@ -42,7 +42,7 @@ import { legacyCard } from '../../lib/brand.js';
 ` +
                       `━━━━━━━━━━
 ` +
-                      `> 👑 *ADEZ XMD*`
+                      ``
               });
           }
 

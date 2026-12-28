@@ -54,7 +54,7 @@ ${body}`)}`;
                 try {
                     const btnV2 = new ButtonV2(client);
                     btnV2.setBody(bodyText)
-                        .setFooter('> 👑 *ADEZ XMD*')
+                        .setFooter('')
                         .addButton('🌐 PUBLIC', `${prefix}mode public`)
                         .addButton('🔒 PRIVATE', `${prefix}mode private`)
                         .addButton('👥 GROUP', `${prefix}mode group`);

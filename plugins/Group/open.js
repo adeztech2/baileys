@@ -32,8 +32,7 @@ Use .open to cancel & open now.`)}`);
             m.reply(`${legacyCard(`OPENED`, `Group opened. Everyone can send messages.`)}`);
         } catch (e) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
-            m.reply(`Failed to open group: ${e.message?.slice(0, 60)}
-> 👑 *ADEZ XMD*`);
+            m.reply(`Failed to open group: ${e.message?.slice(0, 60)}`);
         }
     });
 };
