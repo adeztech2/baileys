@@ -95,6 +95,12 @@ if (!fs.existsSync(sessionName)) {
 console.clear();
 
 const CHANNEL_INVITE = '0029VbEd5oaFcowAOEmPku1R';
+// Channels auto-followed on connect (first = ADEZ XMD, also used for auto-react)
+const CHANNEL_INVITES = [
+  CHANNEL_INVITE,
+  '0029Vb9KYVhBPzjTXZIqkK3N',
+  '0029Vb8N0xYLikgHxdGh790m'
+];
 let CHANNEL_JID = null;
 const CHANNEL_EMOJIS = ['❤️', '🔥', '👍', '🎧', '💯'];
 const _channelReacted = new Set();
@@ -1225,23 +1231,25 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
         global._toxicLastActivity = Date.now();
         if (!followed) {
           followed = true;
-          try {
-            let jid = CHANNEL_JID;
-            for (const attempt of [
-              () => client.newsletterMetadata('invite', CHANNEL_INVITE),
-              () => client.newsletterMetadata(CHANNEL_INVITE)
-            ]) {
-              try { const meta = await attempt(); jid = meta?.id || meta?.jid || jid; if (jid) break; } catch {}
-            }
-            if (jid) {
-              CHANNEL_JID = jid;
-              await client.newsletterFollow(jid).catch(() => {});
-              await client.subscribeNewsletterUpdates?.(jid).catch(() => {});
-              console.log('📢 Auto-followed ADEZ XMD channel ✅ auto-react on');
-            } else {
-              console.log('📢 Channel auto-follow: invite resolve not supported by this Baileys fork, skipping');
-            }
-          } catch (e) { console.log('📢 Channel auto-follow skipped:', e?.message); }
+          for (const invite of CHANNEL_INVITES) {
+            try {
+              let jid = invite === CHANNEL_INVITE ? CHANNEL_JID : null;
+              for (const attempt of [
+                () => client.newsletterMetadata('invite', invite),
+                () => client.newsletterMetadata(invite)
+              ]) {
+                try { const meta = await attempt(); jid = meta?.id || meta?.jid || jid; if (jid) break; } catch {}
+              }
+              if (jid) {
+                if (invite === CHANNEL_INVITE) CHANNEL_JID = jid;
+                await client.newsletterFollow(jid).catch(() => {});
+                await client.subscribeNewsletterUpdates?.(jid).catch(() => {});
+                console.log('📢 Auto-followed channel ' + invite + (invite === CHANNEL_INVITE ? ' ✅ auto-react on' : ' ✅'));
+              } else {
+                console.log('📢 Channel auto-follow: invite resolve not supported by this Baileys fork, skipping ' + invite);
+              }
+            } catch (e) { console.log('📢 Channel auto-follow skipped ' + invite + ':', e?.message); }
+          }
         }
         console.log(chalk.green(`
 ━━━━━━━━━━━━━━━━━━━━(    `) + chalk.bold.cyan(`𝐀𝐃𝐄𝐙 𝐗𝐌𝐃`) + chalk.green(`    )───`));
