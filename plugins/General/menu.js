@@ -217,21 +217,15 @@ Text after "${commandName}" was ignored.
 > ${prefix}menu2 (full list) · ${prefix}menu3 (numbered)`
                     },
                     nativeFlowMessage: {
+                        // Single button only: tapping "Tap Here!" opens the
+                        // category list popup directly (no bottom sheet /
+                        // Select Menu step in between).
                         buttons: [
                             {
                                 name: 'single_select',
-                                buttonParamsJson: '{"has_multiple_buttons":true}'
-                            },
-                            {
-                                name: 'call_permission_request',
-                                buttonParamsJson: '{"has_multiple_buttons":true}'
-                            },
-                            {
-                                name: 'single_select',
                                 buttonParamsJson: JSON.stringify({
-                                    title: 'TAP HERE',
-                                    sections: catSections,
-                                    has_multiple_buttons: true
+                                    title: 'Tap Here!',
+                                    sections: catSections
                                 })
                             }
                         ],
@@ -242,19 +236,6 @@ Text after "${commandName}" was ignored.
                                 copy_code: 'adezcloud.sryze.cc',
                                 expiration_time: Date.now() + (24 * 60 * 60 * 1000)
                             },
-                            bottom_sheet: {
-                                in_thread_buttons_limit: 2,
-                                divider_indices: [1, 2, 3, 999],
-                                list_title: 'Select Menu',
-                                button_title: 'Tap Here!'
-                            },
-                            tap_target_configuration: {
-                                title: botname || BRAND.name,
-                                description: BRAND.tagline,
-                                canonical_url: HOSTING_URL,
-                                domain: HOSTING_URL,
-                                button_index: 0
-                            }
                         })
                     },
                     contextInfo: {
