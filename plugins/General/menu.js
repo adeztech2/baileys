@@ -37,7 +37,7 @@ const locationQuoted = (pushName) => ({
     }
 });
 
-const registerCategoryHandler = async (client, m, pict, categories) => {
+const registerCategoryHandler = async (client, m, categories) => {
     // Interactive category picker routed through the hardened menu-session
     // engine (batch-safe, LID-aware, deduped, expiring, never silently fails).
     await openMenuSession(client, m, {
@@ -50,13 +50,7 @@ const registerCategoryHandler = async (client, m, pict, categories) => {
             if (!cat) return null;
             const text =
                 cat.commands.map(c => `• *${c}*`).join('\n');
-            if (pict) {
-                try {
-                    return await client.sendMessage(m.chat, { image: pict, caption: text, mentions: [m.sender] }, { quoted: ctx.message });
-                } catch (e) {
-                    console.log('⚠️ [menu] category image failed, sending text:', e?.message?.split('\n')[0]);
-                }
-            }
+            // Category menus are text only — no bot pic (main menu keeps logo).
             return client.sendMessage(m.chat, { text, mentions: [m.sender] });
         }
     });
@@ -297,7 +291,7 @@ Text after "${commandName}" was ignored.
             await client.relayMessage(m.chat, payload, {
                 messageId: randomUUID()
             });
-            await registerCategoryHandler(client, m, menuPict, categories);
+            await registerCategoryHandler(client, m, categories);
             sentFancy = true;
         } catch (e) {
             sentFancy = false;

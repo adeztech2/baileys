@@ -69,18 +69,7 @@ export default {
                     // out-of-range number → graceful branded hint
                     return client.sendMessage(m.chat, { text: invalidChoiceHint(categories.length), mentions: [m.sender] }).catch(() => null);
                 }
-                if (pict) {
-                    try {
-                        return await client.sendMessage(m.chat, {
-                            image: pict,
-                            caption,
-                            mentions: [m.sender],
-                            contextInfo: qctx
-                        });
-                    } catch (e) {
-                        console.log('⚠️ [menu3] category image failed, sending text:', e?.message?.split('\n')[0]);
-                    }
-                }
+                // Category menus are text only — no bot pic (main panel keeps logo).
                 return client.sendMessage(m.chat, { text: caption, mentions: [m.sender] });
             },
             onInvalid: async () => {
