@@ -67,8 +67,8 @@ or sticker to steal the watermark.`));
         await fs.writeFile(tempFile, buffer);
 
         const stickerResult = new Sticker(tempFile, {
-            pack: pushname || 'ᅠᅠᅠᅠ',
-            author: '',
+            pack: 'ADEZ XMD',
+            author: 'Arnold Adez',
             type: StickerTypes.FULL,
             categories: ['🤩', '🎉'],
             id: '12345',

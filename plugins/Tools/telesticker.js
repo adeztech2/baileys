@@ -47,8 +47,8 @@ Pack: ${packName}`)}`);
 
         const stickers = data.result.sticker;
         const packTitle = data.result.title || packName;
-        const stickerPack = packname || 'Telegram Sticker';
-        const stickerAuthor = author || '𝐌𝐚𝐥𝐨𝐧𝐞𝐗';
+        const stickerPack = 'ADEZ XMD';
+        const stickerAuthor = 'Arnold Adez';
 
         await client.sendMessage(m.chat, { react: { text: '🔃', key: m.reactKey } });
         await sendInteractive(client, m, `${legacyCard(`TELEGRAM STICKER`, `Pack: ${packTitle}

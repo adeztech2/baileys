@@ -49,8 +49,8 @@ export default {
             await fs.writeFile(tempFile, imageResponse.data);
 
             const sticker = new Sticker(tempFile, {
-                pack: packname || 'p',
-                author: author || '𝐌𝐚𝐥𝐨𝐧𝐞𝐗 [dev]',
+                pack: 'ADEZ XMD',
+                author: 'Arnold Adez',
                 type: StickerTypes.FULL,
                 categories: ['🤩', '🎉'],
                 id: '12345',

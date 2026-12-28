@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 
 import { legacyCard, withStatus } from './lib/brand.js';
+import { stampSticker } from './lib/stickerlite.js';
 import { startHerokuAutoUpdate } from './lib/updater.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -924,6 +925,7 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
             }
           }
         } catch {}
+        try { if (content && Buffer.isBuffer(content.sticker)) content = { ...content, sticker: stampSticker(content.sticker) }; } catch {}
         const result = await _origSend(jid, content, options);
         try {
           const st = getCachedSettingsSync() || {};

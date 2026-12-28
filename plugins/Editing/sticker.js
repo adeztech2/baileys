@@ -95,8 +95,8 @@ short video.`)}`);
                 const keepWhole = /\b(full|whole|fit|contain)\b/.test(opt);
 
                 const sticker = new Sticker(buffer, {
-                    pack: packname || 'ADEZ XMD',
-                    author: '',
+                    pack: 'ADEZ XMD',
+                    author: 'Arnold Adez',
                     type: keepWhole ? StickerTypes.FULL : StickerTypes.CROPPED,
                     categories: ['🤩', '🎉'],
                     id: '12345',

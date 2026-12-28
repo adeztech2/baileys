@@ -30,8 +30,8 @@ try {
         }
 
         let sticker = new Sticker(result, {
-            pack: `Triggred`,
-            author:"" ,
+            pack: 'ADEZ XMD',
+            author:"Arnold Adez" ,
             categories: ['🤩', '🎉'],
             id: '12345',
             quality: 75,

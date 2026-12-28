@@ -31,7 +31,8 @@ them with '+'.`)}`);
     if (response.data.status === true) {
 
       let stickerMess = new Sticker(response.data.result, {
-        pack: botname,
+        pack: 'ADEZ XMD',
+        author: 'Arnold Adez',
         type: StickerTypes.CROPPED,
         categories: ["🤩", "🎉"],
         id: "12345",
