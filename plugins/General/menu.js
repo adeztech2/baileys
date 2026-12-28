@@ -14,7 +14,7 @@ import { getCommandCategories } from '../../lib/menuCommands.js';
 import { openMenuSession } from '../../lib/menuSession.js';
 import { BRAND, timeGreeting, row, rule, footer, menuHead, note, ICON, roundedBox } from '../../lib/brand.js';
 import { getRandomMenuPict } from '../../lib/menuImage.js';
-import { botPicture } from '../../lib/buttons.js';
+import { botPicture, botThumbnail } from '../../lib/buttons.js';
 
 const getTimeGreeting = () => {
     try { return getGreeting(); } catch {
@@ -192,8 +192,11 @@ Text after "${commandName}" was ignored.
 
         let sentFancy = false;
         try {
-            // Logo as externalAdReply thumbnail only (like connected pic):
-            // no image message, nothing downloads to gallery/phone space.
+            // Big bot pic exactly like the connected alert: location-message
+            // jpegThumbnail header (ButtonV2 setThumbnail mechanism in
+            // connectionHandler). Thumbnail only, no image message, nothing
+            // downloads to gallery/phone space. externalAdReply does not
+            // render inside interactiveMessage, so do not use it here.
             const { categories } = await getCommandCategories();
             const catSections = categories.map(cat => ({
                 rows: [
@@ -209,7 +212,14 @@ Text after "${commandName}" was ignored.
                     header: {
                         title: botname || BRAND.name,
                         subtitle: BRAND.tagline,
-                        hasMediaAttachment: false
+                        hasMediaAttachment: true,
+                        locationMessage: {
+                            degreesLatitude: 0,
+                            degreesLongitude: 0,
+                            name: botname || BRAND.name,
+                            address: BRAND.tagline,
+                            jpegThumbnail: botThumbnail() || menuPict
+                        }
                     },
                     body: { text: menuCaption },
                     footer: {
@@ -233,23 +243,7 @@ Text after "${commandName}" was ignored.
                     contextInfo: {
                         mentionedJid: [displayJid],
                         groupMentions: [],
-                        statusAttributions: [],
-                        forwardingScore: 1,
-                        isForwarded: true,
-                        // Big bot pic, thumbnail only (not downloadable):
-                        // full-size logo + renderLargerThumbnail, tap opens
-                        // ADEZCLOUD. No quoted location (small thumb) and no
-                        // limited-time-offer card, both suppress this card.
-                        externalAdReply: {
-                            title: botname || BRAND.name,
-                            body: BRAND.tagline,
-                            mediaType: 1,
-                            mediaUrl: '',
-                            thumbnail: menuPict,
-                            sourceUrl: HOSTING_URL,
-                            showAdAttribution: false,
-                            renderLargerThumbnail: true
-                        }
+                        statusAttributions: []
                     }
                 }
             };
