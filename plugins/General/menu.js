@@ -83,8 +83,34 @@ Text after "${commandName}" was ignored.
         }
 
         const senderName = m.pushName || 'there';
+        // Greeting tags the user who typed .menu: "HEY @2547..." with a
+        // real mention (LID senders resolved to their phone JID first).
+        let displayJid = m.sender;
+        if (displayJid && String(displayJid).endsWith('@lid')) {
+            try {
+                if (globalThis.resolvePhoneFromLid) {
+                    const ph = globalThis.resolvePhoneFromLid(displayJid);
+                    if (ph && !String(ph).endsWith('@lid')) {
+                        const n = String(ph).replace(/\D/g, '');
+                        if (n && n.length >= 7 && n.length <= 15) displayJid = n + '@s.whatsapp.net';
+                    }
+                }
+                if (String(displayJid).endsWith('@lid') && client?.signalRepository?.lidMapping?.getPNForLID) {
+                    const pn = await client.signalRepository.lidMapping.getPNForLID(displayJid).catch(() => null);
+                    if (pn && typeof pn === 'string' && String(pn).includes('@s.whatsapp.net')) {
+                        const n = pn.split('@')[0].replace(/\D/g, '');
+                        if (n && n.length >= 7 && n.length <= 15) displayJid = n + '@s.whatsapp.net';
+                    }
+                }
+                if (String(displayJid).endsWith('@lid') && m.key) {
+                    const alt = m.key.participantAlt || m.key.remoteJidAlt;
+                    if (alt && String(alt).endsWith('@s.whatsapp.net')) displayJid = alt;
+                }
+            } catch {}
+        }
+        const userTag = '@' + String(displayJid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
         const menuCaption =
-            `👋 Hey, ${senderName}\n\n` +
+            `HEY ${userTag}\n\n` +
             `╭───〔 *${(botname || BRAND.name).toUpperCase()}* 〕──────┈\n` +
             `│✷│▸ *TOTAL COMMANDS*: ${totalCommands}\n` +
             `│✷│▸ *PREFIX*:${prefix}\n` +
@@ -130,6 +156,7 @@ Text after "${commandName}" was ignored.
 
         if (device === 'ios') {
             const iosMenuText =
+                `HEY ${userTag}\n\n` +
                 `*${BRAND.name.toUpperCase()}* — _${BRAND.tagline}_
 ` +
                 menuHead({ senderName, prefix, mode, totalCommands }).join('\n') + '\n' +
@@ -164,7 +191,7 @@ Text after "${commandName}" was ignored.
                 `• ${prefix}privacymenu
 ` + rule() + '\n' + footer(BRAND.taglines.menu);
             await client.sendMessage(m.chat, {
-                text: iosMenuText, mentions: [m.sender]
+                text: iosMenuText, mentions: [displayJid]
             });
             return;
         }
@@ -219,7 +246,7 @@ Text after "${commandName}" was ignored.
                         })
                     },
                     contextInfo: {
-                        mentionedJid: [m.sender],
+                        mentionedJid: [displayJid],
                         groupMentions: [],
                         statusAttributions: [],
                         forwardingScore: 1,
@@ -257,7 +284,7 @@ Text after "${commandName}" was ignored.
                               .addButton('𝐅𝐮𝐥𝐥𝐌𝐞𝐧𝐮', `${prefix}fullmenu`)
                .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${prefix}settings`)
                .addButton('𝐃𝐞𝐯𝐞𝐥𝐨𝐩𝐞𝐫', `${prefix}dev`)
-            await btnV2.send(m.chat, { userJid: client.user.id, mentions: [m.sender] });
+            await btnV2.send(m.chat, { userJid: client.user.id, mentions: [displayJid] });
         } catch {
             try {
                 const msg = generateWAMessageFromContent(m.chat, proto.Message.fromObject({
@@ -265,7 +292,7 @@ Text after "${commandName}" was ignored.
                         body: { text: menuText },
                         footer: { text: '' },
                         header: { hasMediaAttachment: false },
-                        contextInfo: { mentionedJid: [m.sender] },
+                        contextInfo: { mentionedJid: [displayJid] },
                         nativeFlowMessage: {
                             messageVersion: 1,
                             buttons: [
@@ -293,7 +320,7 @@ Text after "${commandName}" was ignored.
             } catch {
                 await client.sendMessage(m.chat, {
                     text: menuText,
-                    mentions: [m.sender],
+                    mentions: [displayJid],
                     contextInfo: {
                         externalAdReply: {
                             title: botname || BRAND.name,
