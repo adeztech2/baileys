@@ -917,7 +917,9 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
             if (typeof content.text === 'string' && content.text.trim()) {
               content = { ...content, text: withStatus(content.text) };
             } else if (typeof content.caption === 'string' && content.caption.trim()) {
-              content = { ...content, caption: withStatus(content.caption) };
+              // Media captions are play/download titles: no ✅ prefix
+              // (❌ still applies to error captions).
+              content = { ...content, caption: withStatus(content.caption, 'media-caption') };
             }
           }
         } catch {}
