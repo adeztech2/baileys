@@ -39,7 +39,7 @@ Pairing: https://atd-pair.onrender.com/`)}`;
 
     await client.sendMessage(m.chat, {
       text: replyText,
-      footer: `👑 *ADEZ XMD*`,
+      footer: ``,
       viewOnce: true
     });
   } catch (error) {

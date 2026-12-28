@@ -16,17 +16,15 @@ export default {
     const total = Object.values(CATEGORIES).reduce((s, c) => s + c.length, 0);
     const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
     const lines = [
-      `👑 *${botName} · FULL MENU*`, '━━━━━━━━━━',
       `Hello, *${pushname}* — ${greeting()}.`, '',
       `🤖 *Bot:* ${botName}`, `⌨️ *Prefix:* ${prefix || '.'}`,
-      `📦 *Commands:* ${total}`, '━━━━━━━━━━', ''
+      `📦 *Commands:* ${total}`, ''
     ];
     for (const [category, commands] of Object.entries(CATEGORIES)) {
       lines.push(`*▸ ${category} (${commands.length})*`);
       for (const cmd of commands) lines.push(`• *${cmd}*`);
       lines.push('');
     }
-    lines.push('━━━━━━━━━━', `👑 *${botName}* · Fast · Powerful · Reliable · ${time}`);
     await client.sendMessage(m.chat, { text: lines.join('\n') }, { quoted: m });
   }
 };

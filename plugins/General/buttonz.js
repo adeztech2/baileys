@@ -13,7 +13,7 @@ export default {
       await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
       await client.sendMessage(m.chat, {
         text: `${legacyCard(`MENU`, `Choose an option from the list:`)}`,
-        footer: 'ADEZ XMD Bot',
+        footer: '',
         sections: [
           {
             title: 'General Commands',

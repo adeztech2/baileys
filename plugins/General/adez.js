@@ -61,7 +61,7 @@ export default {
       const video = await makeVideo(prompt);
       await client.sendMessage(m.chat, {
         video,
-        caption: `🎬 *${prompt}*\nCreated by ADEZ XMD · Arnold Adez`,
+        caption: `🎬 *${prompt}*`,
         mimetype: 'video/mp4'
       }, { quoted: m });
     } catch (e) {
