@@ -98,7 +98,7 @@ export default [
         interactive: {
           header: { image },
           body: `🌐 ${url.hostname}`,
-          footer: 'ADEZ XMD',
+          footer: '',
           nativeFlow: { buttons: [{ type: 'cta_url', text: 'Open website', url: url.href }] },
         },
       }, { quoted: ctx.msg });
