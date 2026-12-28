@@ -30,7 +30,7 @@ export default async (context) => {
 
           return await client.sendMessage(
             m.chat,
-            { text: formatStylishReply("ANTICALL", `Anticall is already ${value.toUpperCase()}.
+            { text: formatStylishReply("ANTICALL", `Anticall is already ${action ? 'ON' : 'OFF'}.
 
 📌 Usage: ${prefix}anticall on | ${prefix}anticall off`) },
             { ad: true }
@@ -41,7 +41,7 @@ export default async (context) => {
         await client.sendMessage(m.chat, { react: { text: '✅', key: m.reactKey } });
         return await client.sendMessage(
           m.chat,
-          { text: formatStylishReply("ANTICALL", `Anticall ${value.toUpperCase()}! Calls will be rejected automatically.
+          { text: formatStylishReply("ANTICALL", `Anticall ${action ? 'ON' : 'OFF'}! ${action ? 'Calls will be rejected automatically.' : 'Calls will ring through normally.'}
 
 📌 Usage: ${prefix}anticall on | ${prefix}anticall off`) },
           { ad: true }
