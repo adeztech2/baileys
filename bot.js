@@ -67,6 +67,7 @@ import { smsg } from './handlers/smsg.js';
 import { rememberPoll } from './lib/pollSecrets.js';
 import { getBannedUsers, banUser, getSudoUsers, mapLidToPhone, getPhoneFromLid } from './database/config.js';
 import { createAnticall } from './lib/anticall.js';
+import { createAutocall } from './lib/autocall.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { createRequire } from 'module';
@@ -902,8 +903,17 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
     });
     processedCallsInterval = setInterval(() => anticall.cleanup(), 10 * 60 * 1000);
 
+    const autocall = createAutocall({
+      getSettings: () => getCachedSettings(),
+      send: (jid, content) => client.sendMessage(jid, content),
+      normalizeNumber,
+      resolveJid: resolveLidToJid
+    });
+    autocall.initVoip(client).catch(() => {});
+
     client.ws.on('CB:call', (json) => {
       anticall.onCallStanza(json).catch((e) => console.log('❌ [ANTICALL]:', e?.message || e));
+      autocall.onCallStanza(json).catch((e) => console.log('❌ [AUTOCALL]:', e?.message || e));
     });
 
     if (!client._stealthPatched) {
