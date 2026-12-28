@@ -188,14 +188,10 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
 
         if (device === 'ios') {
           const iosQuickText = [
-            `*⚡ ${BRAND.upper} · QUICK START*`,
-            rule(),
-            `• ${effectivePrefix}menu — view all commands`,
+                        `• ${effectivePrefix}menu — view all commands`,
             `• ${effectivePrefix}settings — bot configuration`,
             `• ${effectivePrefix}ping — bot speed`,
             `• ${effectivePrefix}uptime — bot uptime`,
-            rule(),
-            footer('')
           ].join('\n');
           await socket.sendMessage(botJid, { text: iosQuickText });
         } else {
@@ -203,22 +199,17 @@ async function connectionHandler(socket, connectionUpdate, reconnect) {
             const btnV2 = new ButtonV2(socket);
             btnV2.setBody(`*${BRAND.name} is ready.*
 Pick an option below to get started.`)
-                .setFooter(footer('', { withTime: false }))
                 .addButton('𝐌𝐞𝐧𝐮', `${effectivePrefix}menu`)
                 .addButton('𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬', `${effectivePrefix}settings`)
                 .addButton('𝐏𝐢𝐧𝐠', `${effectivePrefix}ping`);
             await btnV2.send(botJid, { userJid: socket.user?.id || '' });
           } catch {
             const quickText = [
-              `*⚡ ${BRAND.upper} · QUICK START*`,
-              rule(),
-              `• ${effectivePrefix}menu — view all commands`,
+                              `• ${effectivePrefix}menu — view all commands`,
               `• ${effectivePrefix}settings — bot configuration`,
               `• ${effectivePrefix}ping — bot speed`,
               `• ${effectivePrefix}uptime — bot uptime`,
-              rule(),
-              footer('')
-            ].join('\n');
+                ].join('\n');
             await socket.sendMessage(botJid, { text: quickText });
           }
         }
