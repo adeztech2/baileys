@@ -4,8 +4,7 @@ import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
-import { generateWAMessageFromContent, proto, prepareWAMessageMedia } from '@whiskeysockets/baileys';
-import sharp from 'sharp';
+import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 import { randomUUID } from 'crypto';
 import { getDeviceMode } from '../../lib/deviceMode.js';
 import { sendInteractive } from '../../lib/sendInteractive.js';
@@ -172,15 +171,8 @@ Text after "${commandName}" was ignored.
 
         let sentFancy = false;
         try {
-            if (!menuPict?.length) throw new Error('no menu image');
-            const resized = await sharp(menuPict)
-               .resize(800, 436, { fit: 'cover', position: 'center' })
-               .jpeg({ quality: 90 })
-               .toBuffer();
-            const media = await prepareWAMessageMedia(
-                { image: resized },
-                { upload: client.waUploadToServer }
-            );
+            // Logo as externalAdReply thumbnail only (like connected pic):
+            // no image message, nothing downloads to gallery/phone space.
             const { categories } = await getCommandCategories();
             const catSections = categories.map(cat => ({
                 rows: [
@@ -197,19 +189,7 @@ Text after "${commandName}" was ignored.
                     header: {
                         title: botname || BRAND.name,
                         subtitle: BRAND.tagline,
-                        hasMediaAttachment: true,
-                        productMessage: {
-                            product: {
-                                productImage: media.imageMessage,
-                                title: botname || BRAND.name,
-                                description: BRAND.tagline,
-                                currencyCode: '',
-                                retailerId: '',
-                                url: HOSTING_URL,
-                                productImageCount: 1
-                            },
-                            businessOwnerJid: '0@s.whatsapp.net'
-                        }
+                        hasMediaAttachment: false
                     },
                     body: { text: menuCaption },
                     footer: {
@@ -244,6 +224,15 @@ Text after "${commandName}" was ignored.
                         statusAttributions: [],
                         forwardingScore: 1,
                         isForwarded: true,
+                        externalAdReply: {
+                            title: botname || BRAND.name,
+                            body: BRAND.tagline,
+                            mediaType: 1,
+                            thumbnail: botThumbnail() || menuPict,
+                            sourceUrl: HOSTING_URL,
+                            showAdAttribution: false,
+                            renderLargerThumbnail: true
+                        },
                         quotedMessage: quoted.message,
                         participant: quoted.key.participant,
                         stanzaId: 'status@broadcast'
@@ -303,15 +292,14 @@ Text after "${commandName}" was ignored.
                 await client.relayMessage(m.chat, msg.message, { messageId: msg.key.id });
             } catch {
                 await client.sendMessage(m.chat, {
-                    image: menuPict,
-                    caption: menuText,
+                    text: menuText,
                     mentions: [m.sender],
                     contextInfo: {
                         externalAdReply: {
                             title: botname || BRAND.name,
                             body: BRAND.tagline,
                             mediaType: 1,
-                            thumbnail: menuPict,
+                            thumbnail: botThumbnail() || menuPict,
                             mediaUrl: '',
                             sourceUrl: HOSTING_URL,
                             showAdAttribution: false,
