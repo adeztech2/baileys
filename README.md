@@ -12,6 +12,8 @@
 
 <br/><br/>
 
+<p><b>ADEZ XMD — Fast, powerful WhatsApp bot.</b></p>
+
 <a href="https://heroku.com/deploy?template=https://github.com/adeztech2/baileys">
   <img src="https://img.shields.io/badge/DEPLOY%20ON%20HEROKU-6762A6?style=for-the-badge&logo=heroku&logoColor=white" alt="Deploy on Heroku" height="48" />
 </a>

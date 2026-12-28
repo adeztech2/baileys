@@ -1,7 +1,7 @@
 {
   "name": "adez-xmd",
   "version": "2.0.0",
-  "description": "A lightning-fast WhatsApp bot with multi-device support, built on Node.js & Baileys.",
+  "description": "ADEZ XMD — Fast, powerful WhatsApp bot.",
   "main": "index.js",
   "type": "module",
   "scripts": {
