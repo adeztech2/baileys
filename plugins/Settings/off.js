@@ -44,7 +44,8 @@ const GROUP_MODE = {
     antigroupstatus: { label: 'Anti-Group Status' },
 };
 
-const _isOwner = (m, settings) => {
+const _isOwner = (m, settings, context = {}) => {
+    if (m.key?.fromMe || m.fromMe || context.Owner || context.isDev || context.itsMe) return true;
     const ownerEnv = (process.env.OWNER_NUMBER || '').split(',').map(s => s.replace(/\D/g, '')).filter(Boolean);
     const senderNum = (m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
     const devNums = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
@@ -78,7 +79,7 @@ ${botLines}${grpLines}`));
         const settings = await getSettings();
 
         if (BOT[key] !== undefined) {
-            if (!_isOwner(m, settings)) {
+            if (!_isOwner(m, settings, context)) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, fmt('Only the bot owner can change bot settings.'));
             }
@@ -93,7 +94,7 @@ ${botLines}${grpLines}`));
         }
 
         if (GROUP[key] !== undefined) {
-            if (!isGroupAdmin(m) && !_isOwner(m, settings)) {
+            if (!isGroupAdmin(m) && !_isOwner(m, settings, context)) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, fmt('Only group admins can change group settings.'));
             }
@@ -103,7 +104,7 @@ ${botLines}${grpLines}`));
         }
 
         if (GROUP_MODE[key]) {
-            if (!isGroupAdmin(m) && !_isOwner(m, settings)) {
+            if (!isGroupAdmin(m) && !_isOwner(m, settings, context)) {
                 await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});
                 return sendInteractive(client, m, fmt('Only group admins can change group settings.'));
             }

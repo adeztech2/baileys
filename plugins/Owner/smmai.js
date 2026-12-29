@@ -136,7 +136,12 @@ export default {
     const reply = (body) => sendInteractive(client, m, legacyCard('', body));
 
     const who = await senderDigits(client, m);
-    const isOwner = OWNER_NUMBERS.has(who);
+    // Owner = any dev number, OR owner typing on the bot account itself
+    // (fromMe / itsMe / Owner / isDev from the handler). WhatsApp often
+    // reports the bot's own id as a LID, so the number check alone fails
+    // in Personal notes / self-chat — same fix as .upt.
+    const isOwner = OWNER_NUMBERS.has(who)
+      || !!(m.key?.fromMe || m.fromMe || context.Owner || context.isDev || context.itsMe);
     const raw = String(text || '').trim();
     const low = raw.toLowerCase();
 
