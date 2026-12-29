@@ -6,7 +6,7 @@ import { broadcastUpdate, quotedKind, isDevSender, isUptEnabled, setUptEnabled }
 export default {
   name: 'upt',
   aliases: ['updatebroadcast', 'devupdate'],
-  description: 'Developer: send an update to all ADEZ XMD deployers (.upt off/on/status toggles forwarding)',
+  description: 'Dev/owner: send an update to all ADEZ XMD deployers (.upt off/on/status toggles forwarding)',
   run: async (context) => {
     const { client, m, text, prefix, isDev } = context;
     const react = (emoji) => client.sendMessage(m.chat, { react: { text: emoji, key: m.reactKey } }).catch(() => {});
@@ -19,7 +19,7 @@ export default {
     if (!devOk) {
       await react('❌');
       return client.sendMessage(m.chat, {
-        text: '❌ .upt is developer only. Only Arnold Adez can send updates to ADEZ XMD deployers.',
+        text: '❌ .upt is for dev/owner numbers only.',
       });
     }
 
