@@ -15,7 +15,7 @@ const normalizeNumber = (jid) => {
 };
 
 const DEVELOPER = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'].map(n => n + '@s.whatsapp.net');
-const CATEGORIES = ['AI', 'Anime', 'Coding', 'Downloads', 'Editing', 'Effects', 'General', 'Groups', 'Heroku', 'NSFW', 'Owner', 'Privacy', 'Reactions', 'Search', 'Settings', 'Utils'];
+const CATEGORIES = ['AI', 'Anime', 'Coding', 'Downloads', 'Editing', 'Effects', 'General', 'Groups', 'NSFW', 'Owner', 'Privacy', 'Reactions', 'Search', 'Settings', 'Utils'];
 const PLUGINS_DIR = path.join(__dirname, '..', '..', 'plugins');
 
 function resolveAlias(input) {

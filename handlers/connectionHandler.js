@@ -42,8 +42,7 @@ async function fetchTrialStatus(userId) {
     const timer = setTimeout(() => controller.abort(), 10000);
     let res;
     try {
-      const _appName = process.env.HEROKU_APP_NAME ? `?app=${encodeURIComponent(process.env.HEROKU_APP_NAME)}` : '';
-      const url = `https://hosting.nyxtech.web.id/api/bots/trial-check/${userId}${_appName}`;
+      const url = `https://hosting.nyxtech.web.id/api/bots/trial-check/${userId}`;
       res = await fetch(url, { signal: controller.signal });
     } finally {
       clearTimeout(timer);
