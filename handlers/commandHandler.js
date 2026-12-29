@@ -145,7 +145,7 @@ const EXTRA_ALIASES = {
   trustlist:    ['listtrusted', 'trustedlinks', 'allowedlinks'],
   crm:          ['compile', 'tojs', 'getjson'],
   run:          ['resend', 'rerun', 'insp', 'inspect'],
-  vupdate:      ['vup', 'selfupdate', 'gitupdate'],
+  vupdate:      ['vup', 'gitupdate'],
   cloneweb:     ['clone', 'webclone', 'getsource'],
   'crm-snip':   ['crmsnip', 'snip', 'csnip'],
   'crm-cmd':    ['crmcmd', 'tocmd', 'ccmd'],

@@ -12,7 +12,10 @@ https:
 https:
 
 *Group*
-https:`)}`;
+https:
+
+*Memes*
+Memes supported — use .meme or .memes for a random meme.`)}`;
 
   try {
     await client.sendMessage(m.chat, { react: { text: '⌛', key: m.reactKey } });
