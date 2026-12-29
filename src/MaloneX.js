@@ -25,6 +25,7 @@ import { cleanupOldMessages } from '../lib/Store.js';
 import * as msgStore from '../lib/MessageStore.js';
 import antistatusmention from '../features/antistatusmention.js';
 import autoai from '../features/autoai.js';
+import smmaiAuto from '../features/smmaiAuto.js';
 import antiviewonce from '../features/antiviewonce.js';
 import autoreact from '../features/autoreact.js';
 import toxicaiFeature from '../features/toxicai.js';
@@ -1348,10 +1349,15 @@ ${newText}`;
             }
         }
 
-        autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
+        // .smmai ON: auto-reply any client DM text, no command needed.
+        // When it answers, autoai/toxicai stay silent (no double replies).
+        const _smmaiHandled = await smmaiAuto({ client, m, settings, body,
+            prefix: usedPrefix, isDev, Owner, itsMe, cmdRan: !!(cmd && commandName) });
+
+        if (!_smmaiHandled) autoai({ client, m, settings, botNumber, body, isDev, isSudo, Owner,
             prefix: usedPrefix, fq: fakeQuoted, pushname }).catch(e => console.log('❌ [AUTOAI]:', e.message));
 
-        if (settings?.toxicagent === true || settings?.toxicagent === 'true') {
+        if (!_smmaiHandled && (settings?.toxicagent === true || settings?.toxicagent === 'true')) {
             toxicaiFeature({ client, m, body, isDev, settings, fq: fakeQuoted, prefix: usedPrefix }).catch(e => console.log('❌ [MALONEAI]:', e.message));
         }
 

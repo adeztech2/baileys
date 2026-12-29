@@ -155,7 +155,7 @@ export default {
       try { await updateSetting('smmai', turnOn); } catch {}
       await react(turnOn ? '✅' : '❌');
       return reply(turnOn
-        ? '*SMM AI client support: ON* ✅\nClients can ask questions/prices with .smmai.'
+        ? '*SMM AI client support: ON* ✅\nAuto-reply is ON: any client DM text is answered, no command needed. Clients can also use .smmai.'
         : '*SMM AI client support: OFF* ❌\nClients are paused. Owner numbers still have full .smmai access.');
     }
     let clientSupportOn = true;
@@ -190,7 +190,7 @@ export default {
       `${p}smmai orders`,
       `${p}smmai on | ${p}smmai off — client support (now ${clientSupportOn ? 'ON ✅' : 'OFF ❌'})`,
       '',
-      'Clients can also use .smmai for support questions/prices (no balance, no spending).',
+      'Clients: any DM text auto-replies when ON (no command needed), or .smmai. No balance, no spending for clients.',
     ].join('\n');
     if (!raw || low === 'help') return reply(isOwner ? ownerHelp : clientHelp);
 
