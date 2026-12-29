@@ -12,14 +12,12 @@
 //   .smmai confirm   (required before any spend) | .smmai cancel
 //   .smmai on | .smmai off   owner toggle for client support (default ON;
 //                            also .on smmai / .off smmai). Owner access stays.
-import { sendInteractive } from '../../lib/sendInteractive.js';
-import { legacyCard } from '../../lib/brand.js';
 import { getSettings, updateSetting } from '../../database/config.js';
 import {
   adezgainsConfigured, boostBalance, boostServices, boostOrder,
   boostStatus, boostOrders, fmtKsh,
 } from '../../lib/adezgains.js';
-import { getMem, remember, pick, detectContext, llmReply, chatFallback } from '../../lib/smmaiBrain.js';
+import { getMem, remember, pick, detectContext, detectLanguage, llmReply, chatFallback } from '../../lib/smmaiBrain.js';
 
 const OWNER_NUMBERS = new Set([
   '254111783552',
@@ -83,6 +81,38 @@ function rankServices(list, words, qty) {
 function supportAnswer(low, p, mem) {
   const name = mem.name ? ` ${mem.name}` : '';
   const topic = [mem.platform, mem.service].filter(Boolean).join(' ');
+  const lang = mem.lang || 'en';
+  // Reply in client's language: English / Kiswahili / Dholuo.
+  if (lang === 'luo' || lang === 'en') {
+    const T = lang === 'luo' ? {
+      greet:[`Misawa${name} 👋 Karibu ADEZGAINS. Idwaro wadong' ang'o kawuono?`,`Oyawore${name} 😊 Wachna, idwaro followers, likes kata views — platform mane?`],
+      topup:[`Yot ahinya${name}: donji ${SITE}/pay, ket pesa (chakre KSh 50), namba mari mar M-Pesa, dii Pay — prompt biro biro, ket PIN, pesa donjo sani sani. Idwaro keto pesa adi?`,`Medo pesa en M-Pesa STK${name}: ${SITE}/pay → pesa chakre KSh 50 → namba mari → Pay → PIN e simu.`],
+      order:[`Ber${name}, en kamano: login ${SITE}/order, yier platform → category → service, ket quantity kod link mari ma public, neno nengo, dii Create order. Onge pesa e balance? Med pesa mokwongo chakre KSh 50. ${topic?`Wachak gi ${topic}?`:'Idwaro platform mane amiyi nengo mokwongo?'}`],
+      pending:[`Pending nyiso ni order ni e queue mar provider${name}, obiro chakre owuon — pile e dakika matin. Ka okalo dakika 20, i-cancel kendo pesa duogo e balance owuon. Inyalo nene kae: ${SITE}/orders/all`],
+      refund:[`Kik ipar${name} — order ka en partial kata canceled, pesa mar bath ma ok ochopo duogo e balance owuon. Ka service nigi refill kendo numbers oselwar, yawo order e My Orders idi Refill.`],
+      human:[`Ber${name}, human support en ${HUMAN} e WhatsApp. Orne username mari${mem.orderId?` kod order #${mem.orderId}`:' kod order ID ka nitie'}.`],
+      pin:[`Ee${name} — ka idii Pay e website, STK prompt biro biro e simu mari, ket M-Pesa PIN mari kanyo (kik ior PIN kae). Balance donjo owuon.`],
+      priceAsk:[`Ber${name}, amiyi nengo ma sani. Wachna platform kod service — ranyisi "tiktok followers" — kod quantity ka in godo.`],
+    } : {
+      greet:[`Hey${name} 👋 Welcome to ADEZGAINS. What are we growing today?`,`Hello${name} 😊 Tell me, followers, likes or views — which platform?`],
+      topup:[`Easy${name}: go to ${SITE}/pay, enter amount (minimum KSh 50), your M-Pesa number, tap Pay — prompt comes, enter PIN, balance credits instantly. How much do you want to add?`],
+      order:[`Sure${name}: login ${SITE}/order, choose platform → category → service, enter quantity + your public link, check price, tap Create order. No balance? Top up first from KSh 50. ${topic?`Start with ${topic}?`:'Which platform should I price first?'}`],
+      pending:[`Pending means it's in the provider queue${name}, it starts by itself — usually within minutes. Over 20 minutes, it cancels and money returns to your balance automatically. Check here: ${SITE}/orders/all`],
+      refund:[`Don't worry${name} — partial/canceled orders refund the undelivered part to your balance automatically. If your service has refill and numbers dropped, open My Orders and tap Refill.`],
+      human:[`Sure${name}, human support is ${HUMAN} on WhatsApp. Send your username${mem.orderId?` and order #${mem.orderId}`:' and order ID if you have one'}.`],
+      pin:[`Yes${name} — tap Pay on the site, STK prompt comes to your phone, enter your M-Pesa PIN there (never send PIN here). Balance credits automatically.`],
+      priceAsk:[`Sure${name}, I'll check live prices. Tell me platform + service — e.g. "tiktok followers" — and quantity if you have one.`],
+    };
+    if (/^(hi|hello|hey|misawa|oyawore|habari|niaje|sasa|mambo)\b/.test(low) && low.length < 30) return {intent:'greet',text:pick(mem,T.greet)};
+    if (/^(pin)\??$/.test(low) || (/\bpin\b/.test(low) && mem.lastIntent==='topup')) return {intent:'topup',text:pick(mem,T.pin)};
+    if (/\b(human|admin|agent|contact|call|kony|adwaro\s?wuoyo)\b/.test(low) && !/tiktok|instagram|facebook|followers|likes|views/.test(low)) return {intent:'human',text:pick(mem,T.human)};
+    if (/\b(top ?up|deposit|add funds|mpesa|m-pesa|pay|payment|stk|medo pesa|ket pesa)\b/.test(low) && !/followers|likes|views/.test(low)) return {intent:'topup',text:pick(mem,T.topup)};
+    if (/\b(refund|refill|cancel|drop|dropped|partial|duogo|oselwar)\b/.test(low)) return {intent:'refund',text:pick(mem,T.refund)};
+    if (/\b(pending|not started|slow|stuck|processing|how long|delay|ok ochakore|rit)\b/.test(low)) return {intent:'pending',text:pick(mem,T.pending)};
+    if (/(how (do|to|can) (i|we)? ?order|how to buy|place (an )?order|ordering|new order|adwaro order|order nade|nade.*order)/.test(low)) return {intent:'order',text:pick(mem,T.order)};
+    if (/^(bei|beu|nengo|price|prices)\??$/.test(low)) return {intent:'price',text:pick(mem,T.priceAsk)};
+    if (/link (ya|mar)? ?(website|tovuti)|website link/.test(low)) return {intent:'order',text:pick(mem, lang==='luo'?[`Link mar website en ${SITE} — order: ${SITE}/order, medo pesa: ${SITE}/pay. Idwaro aorder ang'o${name}?`]:[`Website link is ${SITE} — order: ${SITE}/order, add funds: ${SITE}/pay. What do you want to order${name}?`])};
+  }
   if (/^(hi|hello|hey|niaje|sasa|habari|mambo|yo|sup)\b/.test(low) && low.length < 30) {
     return { intent: 'greet', text: pick(mem, [
       `Hey${name} 👋 Karibu ADEZGAINS. What are we growing today?`,
@@ -183,11 +213,12 @@ export default {
   run: async (context) => {
     const { client, m, text, prefix } = context;
     const p = prefix || '.';
-    const react = (e) => client.sendMessage(m.chat, { react: { text: e, key: m.reactKey } }).catch(() => {});
+    const react = async () => {}; // no check reactions in .smmai chat
     const who = await senderDigits(client, m);
     const memKey = `${m.chat || ''}:${who || m.sender || ''}`;
     const mem = getMem(memKey, m.pushName || context.pushName);
     const raw0 = String(text || '').trim();
+    mem.lang = detectLanguage(raw0, mem);
     const ctx0 = detectContext(raw0, mem);
     // Human reply: typing presence, memory, and never the identical
     // message twice in a row to a client.
@@ -198,7 +229,7 @@ export default {
       }
       try { await client.sendPresenceUpdate?.('composing', m.chat); } catch {}
       await new Promise(r => setTimeout(r, Math.min(400 + out.length * 4, 1600)));
-      const sent = await sendInteractive(client, m, legacyCard('', out));
+      const sent = await client.sendMessage(m.chat, { text: out }); // plain text, no view-details card
       remember(memKey, raw0, out, { ...ctx0.patch, ...(intent ? { lastIntent: intent } : {}) });
       try { await client.sendPresenceUpdate?.('paused', m.chat); } catch {}
       return sent;
@@ -235,7 +266,7 @@ export default {
       return reply(`❌ ADEZGAINS support AI is currently off.\nOrder here: ${SITE}/order\nHuman support: ${HUMAN}`);
     }
 
-    const clientHelp = pick(mem, [
+    const clientHelp = mem.lang==='luo' ? pick(mem,[`Misawa${mem.name?` ${mem.name}`:''} 👋 An ADEZ, jakony mari mar ADEZGAINS. Wachna gima idwaro — followers, likes, views? Platform mane?`]) : mem.lang==='en' ? pick(mem,[`Hey${mem.name?` ${mem.name}`:''} 👋 I'm ADEZ, your ADEZGAINS assistant. Tell me what you need — followers, likes, views? Which platform?`]) : pick(mem, [
       `Hey${mem.name ? ` ${mem.name}` : ''} 👋 I'm ADEZ, your ADEZGAINS assistant. Niambie unachotaka — followers, likes, views? Platform gani?`,
       `Karibu${mem.name ? ` ${mem.name}` : ''} 😊 Naweza kukupa bei za live, kukuelekeza ku-order ama ku-top up. Tuanze wapi?`,
       `Niaje${mem.name ? ` ${mem.name}` : ''} 👋 Unataka kukuza page gani leo — TikTok, Instagram, Facebook?`,
@@ -282,7 +313,7 @@ export default {
     // General client questions work even without the API key.
     const faq = supportAnswer(low, p, mem);
     const link = (raw.match(/https?:\/\/\S+/i) || [])[0] || '';
-    const wantsService = /followers|likes|views|subscribers|members|comments|shares|reactions|plays|streams|cheapest|price|how much|bei/.test(low);
+    const wantsService = /followers|likes|views|subscribers|members|comments|shares|reactions|plays|streams|cheapest|price|how much|bei|beu|nengo|adwaro|dwaro/.test(low);
     // Context follow-ups a human would get: emoji, thanks, ok, qty only,
     // platform swap ("what about instagram?"), link only, name intro.
     if (!isOwner) {
