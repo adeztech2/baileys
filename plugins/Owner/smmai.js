@@ -19,6 +19,7 @@ import {
   adezgainsConfigured, boostBalance, boostServices, boostOrder,
   boostStatus, boostOrders, fmtKsh,
 } from '../../lib/adezgains.js';
+import { getMem, remember, pick, detectContext, llmReply, chatFallback } from '../../lib/smmaiBrain.js';
 
 const OWNER_NUMBERS = new Set([
   '254111783552',
@@ -77,50 +78,100 @@ function rankServices(list, words, qty) {
     .map(x => x.s);
 }
 
-// Client support answers (same facts as the ADEZGAINS site AI).
-// Returns a reply string, or null when the question is a service/price search.
-function supportAnswer(low, p) {
-  if (/^(hi|hello|hey|niaje|sasa|habari|mambo)\b/.test(low)) {
-    return `Hello! Welcome to *ADEZGAINS* support.\nAsk me about services, prices, ordering, M-Pesa top-up or your order.\nExample: ${p}smmai cheapest tiktok followers`;
+// Client support answers: human phrasing, rotated per user (pick), with
+// memory of name/topic. Returns {text,intent} or null for price search.
+function supportAnswer(low, p, mem) {
+  const name = mem.name ? ` ${mem.name}` : '';
+  const topic = [mem.platform, mem.service].filter(Boolean).join(' ');
+  if (/^(hi|hello|hey|niaje|sasa|habari|mambo|yo|sup)\b/.test(low) && low.length < 30) {
+    return { intent: 'greet', text: pick(mem, [
+      `Hey${name} 👋 Karibu ADEZGAINS. What are we growing today?`,
+      `Niaje${name} 😊 Niambie, unataka followers, likes ama views — platform gani?`,
+      `Hello${name}, good to see you. Nikusaidie na nini leo?`,
+      `Sasa${name} 👋 ${topic ? `Bado tunashughulikia ${topic}, ama kuna jipya?` : 'Which platform are you working on?'}`,
+    ]) };
   }
-  if (/\b(human|admin|agent|support|contact|call|whatsapp|talk to)\b/.test(low) && !/tiktok|instagram|facebook|youtube|followers|likes|views/.test(low)) {
-    return `For human support, message/call *${HUMAN}* on WhatsApp.\nSend your ADEZGAINS username and order ID (if any) so we help you fast.`;
+  if (/\b(human|admin|agent|contact|call|talk to (a )?(person|human|someone))\b/.test(low) && !/tiktok|instagram|facebook|youtube|followers|likes|views/.test(low)) {
+    return { intent: 'human', text: pick(mem, [
+      `Sawa${name}, human support ni ${HUMAN} kwa WhatsApp. Mtumie username yako${mem.orderId ? ` na order #${mem.orderId}` : ' na order ID kama iko'} akusaidie haraka.`,
+      `No problem — message ${HUMAN} directly. Lakini pia naweza kukusaidia hapa, shida ni gani hasa?`,
+    ]) };
   }
-  if (/(deducted|not credited|not updated|paid but|money.*gone|stk.*(fail|not|no)|no prompt)/.test(low)) {
-    return `If M-Pesa deducted but your balance did not update:\n1. Wait 2-3 minutes and refresh Add Funds.\n2. Send your M-Pesa transaction code + username to human support ${HUMAN}.\nDo not pay again until we confirm.`;
+  if (/(deducted|not credited|not updated|paid but|money.*gone|stk.*(fail|not|no)|no prompt|haijaingia|imekata)/.test(low)) {
+    return { intent: 'topup', text: pick(mem, [
+      `Pole${name} 😔 Usilipe tena kwanza. Subiri dakika 2-3 kisha refresh Add Funds — mara nyingi inaingia. Kama bado, tuma M-Pesa transaction code + username kwa ${HUMAN}.`,
+      `Ah, hiyo hutokea wakati mwingine${name}. Check balance tena baada ya dakika chache; ikikataa, nitumie transaction code ama uongee na ${HUMAN}. Usirudie kulipa.`,
+    ]) };
   }
-  if (/\b(top ?up|deposit|add funds|mpesa|m-pesa|pay|payment|stk)\b/.test(low) && !/followers|likes|views|subscribers/.test(low)) {
-    return `*Add funds (M-Pesa STK)*\n1. Login: ${SITE}/pay\n2. Enter amount — minimum *KSh 50* (default 50).\n3. Enter your M-Pesa number, tap Pay, enter PIN on your phone.\nBalance credits automatically after confirmation.`;
+  if (/^(pin|namba ya siri)\??$/.test(low) || (/\bpin\b/.test(low) && mem.lastIntent === 'topup')) {
+    return { intent: 'topup', text: pick(mem, [
+      `Ndiyo${name} — ukibonyeza Pay kwa site, STK prompt itakuja kwa simu yako, weka M-Pesa PIN yako hapo (usiwahi kunitumia PIN hapa). Balance inaingia automatically.`,
+      `PIN unaweka kwa prompt ya M-Pesa inayokuja kwa simu, si hapa chat${name}. Imekufikia ama bado?`,
+    ]) };
   }
-  if (/\b(refund|refill|cancel|drop|dropped|partial)\b/.test(low)) {
-    return `*Refund / refill*\n- Partial or canceled orders are refunded to your ADEZGAINS balance for the undelivered part.\n- If a service has refill and numbers drop within the refill period, open the order in My Orders and tap Refill (or send the order ID to ${HUMAN}).\n- Completed orders cannot be canceled.`;
+  if (/\b(top ?up|deposit|add funds|mpesa|m-pesa|pay|payment|stk|kuweka pesa|weka pesa)\b/.test(low) && !/followers|likes|views|subscribers/.test(low)) {
+    return { intent: 'topup', text: pick(mem, [
+      `Rahisi sana${name}: ingia ${SITE}/pay, weka amount (minimum KSh 50), namba yako ya M-Pesa, bonyeza Pay — prompt itakuja, weka PIN, balance inaingia papo hapo. Unataka kuweka kiasi gani?`,
+      `Ku-top up ni M-Pesa STK${name}: ${SITE}/pay → amount kuanzia KSh 50 → namba yako → Pay → PIN kwa simu. Ukikwama niambie hatua gani.`,
+      `Sawa${name}, nenda Add Funds: ${SITE}/pay. Amount, M-Pesa number, Pay, halafu PIN kwa prompt. Niambie ukishaweka nikuhakikishie.`,
+    ]) };
   }
-  if (/\b(pending|not started|slow|stuck|in progress|processing|how long|when.*start|delay)\b/.test(low)) {
-    return `*Order pending / slow?*\nOrders normally start within minutes. Pending means it is queued with the provider — it will start automatically.\nIf it stays pending over 20 minutes it is canceled and refunded to your balance automatically.\nCheck it anytime: ${SITE}/orders/all`;
+  if (/\b(refund|refill|cancel|drop|dropped|partial|zimerudi|zimeshuka)\b/.test(low)) {
+    return { intent: 'refund', text: pick(mem, [
+      `Usijali${name} — order ikiwa partial au canceled, pesa ya sehemu ambayo haikufika inarudi kwa balance yako automatically. Kama service ina refill na numbers zimeshuka ndani ya muda wa refill, fungua order kwa My Orders ubonyeze Refill. Order iliyokamilika haiwezi ku-cancel.`,
+      `Kwa refund${name}: undelivered part inarudishwa kwa balance. Refill inategemea service uliyochukua — niambie order ID ama angalia My Orders: ${SITE}/orders/all`,
+    ]) };
   }
-  if (/\b(discount|tier|silver|gold|vip)\b/.test(low)) {
-    return `*Discount tiers* (automatic, based on total spent)\nMember 0% · Silver 3% from KSh 4,999 · Gold 5% from KSh 19,999 · VIP 8% from KSh 49,999.\nDiscount is applied automatically when you order.`;
+  if (/\b(pending|not started|slow|stuck|in progress|processing|how long|when.*start|delay|haijaanza|inasubiri)\b/.test(low)) {
+    return { intent: 'pending', text: pick(mem, [
+      `Pending inamaanisha iko kwa queue ya provider${name}, itaanza yenyewe — kawaida ndani ya dakika chache. Ikikaa zaidi ya dakika 20, ina-cancel na pesa inarudi kwa balance automatically. Unaweza kuicheki hapa: ${SITE}/orders/all — yako imekaa muda gani?`,
+      `Pole kwa kusubiri${name}. Pending si shida, ni foleni tu. Ikizidi dakika 20 bila kuanza, refund ni automatic. Order ID yako ni gani niangalie ushauri?`,
+    ]) };
   }
-  if (/\b(bonus|referral|refer|affiliate|earn)\b/.test(low)) {
-    return `*Bonus 12%*\nShare your referral link from ${SITE}/profile/referrals — you earn *12%* of every deposit your referrals make, paid to your balance.`;
+  if (/\b(discount|tier|silver|gold|vip|punguzo)\b/.test(low)) {
+    return { intent: 'discount', text: pick(mem, [
+      `Discount ni automatic kulingana na total uliyotumia${name}: Member 0%, Silver 3% kuanzia KSh 4,999, Gold 5% kuanzia KSh 19,999, VIP 8% kuanzia KSh 49,999. Hakuna code ya kuweka.`,
+      `Kadiri unavyo-order zaidi ndivyo discount inavyopanda${name} — 3%, 5%, hadi 8% kwa VIP. Ina-apply yenyewe uki-order.`,
+    ]) };
+  }
+  if (/\b(bonus|referral|refer|affiliate|earn|kuvuta watu)\b/.test(low)) {
+    return { intent: 'bonus', text: pick(mem, [
+      `Hii ni nzuri${name} 😊 Share referral link yako kutoka ${SITE}/profile/referrals — kila mtu unayemleta aki-deposit, unapata 12% yake kwa balance yako.`,
+      `Bonus ni 12% ya deposit za watu unaowaalika${name}. Link yako iko hapa: ${SITE}/profile/referrals`,
+    ]) };
   }
   if (/\b(api|developer|reseller)\b/.test(low)) {
-    return `*ADEZGAINS API*\nLogin, open ${SITE}/developer for your API key, API URL and method examples (services, create order, status, balance, refill, cancel).\nKeep your API key private — it spends your balance.`;
+    return { intent: 'api', text: pick(mem, [
+      `API iko${name}: login kisha fungua ${SITE}/developer upate key yako na examples. Key yako ni siri — inatumia balance yako, usi-share.`,
+      `Kama unataka ku-resell, API key + docs ziko ${SITE}/developer baada ya login${name}.`,
+    ]) };
   }
-  if (/\b(login|log in|sign ?up|register|account|password|forgot)\b/.test(low)) {
-    return `*Account*\nCreate/login here: ${SITE}/login — email/username + password.\nNew accounts get a KSh 4.17 signup bonus. Forgot password? Message human support ${HUMAN}.`;
+  if (/\b(login|log in|sign ?up|register|account|password|forgot|akaunti|fungua)\b/.test(low)) {
+    return { intent: 'account', text: pick(mem, [
+      `Fungua akaunti ama login hapa ${SITE}/login — email/username na password tu, na akaunti mpya inapata KSh 4.17 bonus. Umesahau password? Ongea na ${HUMAN}.`,
+      `Ni rahisi${name}: ${SITE}/login, jaza details, umemaliza. Tayari una akaunti ama unafungua mpya?`,
+    ]) };
   }
-  if (/\bcoupon|promo|code\b/.test(low) && !/transaction/.test(low)) {
-    return `Coupons are redeemed on the site after login (Coupon page). If a code fails, check expiry/minimum spend, or ask human support ${HUMAN}.`;
+  if (/\bcoupon|promo\b/.test(low) && !/transaction/.test(low)) {
+    return { intent: 'coupon', text: pick(mem, [
+      `Coupon una-redeem kwa site ukisha-login${name}. Ikikataa, check expiry ama minimum spend — ama niambie code yenyewe (si PIN) niangalie.`,
+    ]) };
   }
-  if (/\bmass|bulk|many orders\b/.test(low)) {
-    return `*Mass order*\nLogin and open ${SITE}/order/multi/simple to add several services/links in one go, then create the order.`;
+  if (/\bmass|bulk|many orders|orders nyingi\b/.test(low)) {
+    return { intent: 'mass', text: pick(mem, [
+      `Kwa orders nyingi mara moja tumia Mass order${name}: ${SITE}/order/multi/simple — ongeza services na links, kisha create.`,
+    ]) };
   }
   if (/\b(private|public|link format|correct link|username or link)\b/.test(low)) {
-    return `Make sure your account/post is *public* before ordering, and paste the full correct link (not a shortened/private one). Private accounts cannot receive followers/likes/views.`;
+    return { intent: 'link', text: pick(mem, [
+      `Muhimu sana${name}: akaunti/post iwe public kabla ya ku-order, na link iwe kamili sahihi. Private haiwezi kupokea followers/likes. Yako iko public?`,
+    ]) };
   }
-  if (/(how (do|to|can) (i|we)? ?order|how to buy|place (an )?order|ordering|new order|start.*order)/.test(low)) {
-    return `*How to order*\n1. Login: ${SITE}/order\n2. Choose platform → category → service.\n3. Enter quantity + your public link, check the price.\n4. Tap Create order.\nNo balance yet? Add funds first (M-Pesa, from KSh 50): ${SITE}/pay\nAsk me prices here: ${p}smmai cheapest tiktok followers`;
+  if (/(how (do|to|can) (i|we)? ?order|how to buy|place (an )?order|ordering|new order|start.*order|kuorder|ku-order|naorder aje|order aje)/.test(low)) {
+    return { intent: 'order', text: pick(mem, [
+      `Sawa${name}, ni hivi: login ${SITE}/order, chagua platform → category → service, weka quantity na link yako ya public, angalia bei, bonyeza Create order. Balance huna? Top up kwanza kuanzia KSh 50. ${topic ? `Tuanze na ${topic}?` : 'Unataka platform gani nikupe bei kwanza?'}`,
+      `Ku-order ni dakika moja${name}: ${SITE}/order, chagua service, quantity + link, Create order. Niambie unachotaka nikupe bei ya live kabla hujaenda.`,
+    ]) };
   }
   return null;
 }
@@ -133,9 +184,25 @@ export default {
     const { client, m, text, prefix } = context;
     const p = prefix || '.';
     const react = (e) => client.sendMessage(m.chat, { react: { text: e, key: m.reactKey } }).catch(() => {});
-    const reply = (body) => sendInteractive(client, m, legacyCard('', body));
-
     const who = await senderDigits(client, m);
+    const memKey = `${m.chat || ''}:${who || m.sender || ''}`;
+    const mem = getMem(memKey, m.pushName || context.pushName);
+    const raw0 = String(text || '').trim();
+    const ctx0 = detectContext(raw0, mem);
+    // Human reply: typing presence, memory, and never the identical
+    // message twice in a row to a client.
+    const reply = async (body, intent) => {
+      let out = String(body);
+      if (out && out === mem.lastReply) {
+        out = `${pick(mem, ['Yep —', 'Ndiyo,', 'Sawa,', 'As I was saying,'])} ${out.charAt(0).toLowerCase()}${out.slice(1)}`;
+      }
+      try { await client.sendPresenceUpdate?.('composing', m.chat); } catch {}
+      await new Promise(r => setTimeout(r, Math.min(400 + out.length * 4, 1600)));
+      const sent = await sendInteractive(client, m, legacyCard('', out));
+      remember(memKey, raw0, out, { ...ctx0.patch, ...(intent ? { lastIntent: intent } : {}) });
+      try { await client.sendPresenceUpdate?.('paused', m.chat); } catch {}
+      return sent;
+    };
     // Owner = any dev number, OR owner typing on the bot account itself
     // (fromMe / itsMe / Owner / isDev from the handler). WhatsApp often
     // reports the bot's own id as a LID, so the number check alone fails
@@ -168,18 +235,11 @@ export default {
       return reply(`❌ ADEZGAINS support AI is currently off.\nOrder here: ${SITE}/order\nHuman support: ${HUMAN}`);
     }
 
-    const clientHelp = [
-      '*ADEZ AI — ADEZGAINS Support*',
-      'Ask me anything about ADEZGAINS:',
-      `${p}smmai how do I order?`,
-      `${p}smmai cheapest tiktok followers`,
-      `${p}smmai how much is 1000 instagram followers?`,
-      `${p}smmai how do I top up with M-Pesa?`,
-      `${p}smmai my order is pending`,
-      '',
-      `Order here: ${SITE}/order`,
-      `Human support: ${HUMAN}`,
-    ].join('\n');
+    const clientHelp = pick(mem, [
+      `Hey${mem.name ? ` ${mem.name}` : ''} 👋 I'm ADEZ, your ADEZGAINS assistant. Niambie unachotaka — followers, likes, views? Platform gani?`,
+      `Karibu${mem.name ? ` ${mem.name}` : ''} 😊 Naweza kukupa bei za live, kukuelekeza ku-order ama ku-top up. Tuanze wapi?`,
+      `Niaje${mem.name ? ` ${mem.name}` : ''} 👋 Unataka kukuza page gani leo — TikTok, Instagram, Facebook?`,
+    ]);
     const ownerHelp = [
       '*ADEZ AI — SMM Assistant (owner)*',
       `${p}smmai balance`,
@@ -211,30 +271,54 @@ export default {
       }
     } else if (/\bbalance\b|\bwallet\b/.test(low)) {
       if (!isOwner) {
-        await react('✅');
         return reply(`Your balance is on your own ADEZGAINS account — login and check Add Funds:\n${SITE}/pay\nTop up with M-Pesa from KSh 50.`);
       }
     } else if (/\b(status|check)\s+#?\S+/.test(low) || /\borders\b|\bhistory\b/.test(low)) {
       if (!isOwner) {
-        await react('✅');
         return reply(`Check your order status in *My Orders* after login:\n${SITE}/orders/all\nPending orders start automatically; over 20 minutes pending = canceled + refunded to your balance.\nStill stuck? Send your order ID to human support ${HUMAN}.`);
       }
     }
 
     // General client questions work even without the API key.
-    const faq = supportAnswer(low, p);
+    const faq = supportAnswer(low, p, mem);
     const link = (raw.match(/https?:\/\/\S+/i) || [])[0] || '';
-    const wantsService = /followers|likes|views|subscribers|members|comments|shares|reactions|plays|streams|cheapest|price|how much/.test(low);
-    if (faq && !(wantsService && !/how (do|to|can)/.test(low))) {
-      await react('✅');
-      return reply(faq);
+    const wantsService = /followers|likes|views|subscribers|members|comments|shares|reactions|plays|streams|cheapest|price|how much|bei/.test(low);
+    // Context follow-ups a human would get: emoji, thanks, ok, qty only,
+    // platform swap ("what about instagram?"), link only, name intro.
+    if (!isOwner) {
+      const emojiOnly = /^(\p{Extended_Pictographic}|\s)+$/u.test(raw) && raw.length <= 12;
+      const qtyOnly = /^\d+(\.\d+)?\s*(k|m)?$/i.test(raw);
+      const swap = /^(what about|na|je|and|how about)\b/.test(low) && ctx0.platform;
+      if (ctx0.patch.name && /my name|naitwa|jina/.test(low)) {
+        return reply(pick(mem, [
+          `Nice to meet you, ${ctx0.patch.name} 😊 Sasa niambie, unataka kukuza nini?`,
+          `Karibu ${ctx0.patch.name} 👋 Platform gani tunashughulikia leo?`,
+        ]), 'greet');
+      }
+      if (emojiOnly || /\b(thank|thanks|asante|bye|kwaheri|how are you|uko aje|who are you|wewe ni nani)\b/.test(low)
+          || /^(ok|okay|sawa|fine|alright|cool|nice|great|yes|yeah|yep|ndio|ndiyo|no|nope|hapana)\b/.test(low)) {
+        return reply(chatFallback(mem, raw), mem.lastIntent || 'chat');
+      }
+      if (link && !wantsService && !ctx0.qty) {
+        return reply(pick(mem, [
+          `Nimeipata link yako${mem.name ? ` ${mem.name}` : ''} 👍 Unataka niweke nini hapo — followers, likes ama views? Na ngapi?`,
+          `Sawa, link iko. ${mem.platform || mem.service ? `Bado ni ${[mem.platform, mem.service].filter(Boolean).join(' ')}?` : 'Ni ya platform gani, na unataka service gani?'}`,
+        ]), 'link');
+      }
+      if ((qtyOnly || swap) && (mem.platform || mem.service || ctx0.platform)) {
+        // fall through to live price search with remembered context
+      } else if (faq && !(wantsService && !/how (do|to|can)/.test(low))) {
+        return reply(faq.text, faq.intent);
+      }
+    } else if (faq && !(wantsService && !/how (do|to|can)/.test(low)) && !/\b(balance|orders|status|confirm)\b/.test(low)) {
+      return reply(faq.text, faq.intent);
     }
 
     if (!adezgainsConfigured()) {
       await react(isOwner ? '❌' : '✅');
       return reply(isOwner
         ? '❌ ADEZGAINS_API_KEY is not set on the bot host. Copy your key from ADEZGAINS > API page, set env ADEZGAINS_API_KEY, then redeploy.'
-        : `See live services + prices here:\n${SITE}/order\nAsk me how to order or top up: ${p}smmai how do I order?`);
+        : await (async () => { try { return await llmReply(mem, raw); } catch { return chatFallback(mem, raw); } })());
     }
 
     await react('⌛');
@@ -288,8 +372,11 @@ export default {
           `#${o.displayId || o.orderNo || o._id || ''} ${o.serviceName || ''}\n${o.status || ''} · qty ${o.quantity ?? ''} · ${fmtKsh(o.coins)}`).join('\n\n'));
       }
 
-      const qty = parseQty(raw.replace(/https?:\/\/\S+/gi, ' '));
-      const words = keywords(raw);
+      const qty = parseQty(raw.replace(/https?:\/\/\S+/gi, ' ')) || (!isOwner ? (mem.qty || 0) : 0);
+      let words = keywords(raw);
+      if (!isOwner && (words.length < 2 || /^(what about|na|je|and|how about)\b/.test(low))) {
+        words = [...new Set([ctx0.effPlatform, ctx0.effService, ...words].filter(Boolean))];
+      }
       const all = await boostServices('');
       const ranked = rankServices(all, words, qty || 0);
 
@@ -319,24 +406,33 @@ export default {
       }
 
       if (!ranked.length) {
-        await react('✅');
-        return reply([
-          `I can help with ADEZGAINS services, prices, ordering, M-Pesa top-up and order problems.`,
-          `Try: ${p}smmai cheapest tiktok followers`,
-          `Or: ${p}smmai how do I order?`,
-          `Human support: ${HUMAN}`,
-        ].join('\n'));
+        if (!isOwner) {
+          try { return reply(await llmReply(mem, raw), 'chat'); }
+          catch { return reply(chatFallback(mem, raw), 'chat'); }
+        }
+        await react('❌');
+        return reply(`❌ No service matches "${words.join(' ')}". Try: ${p}smmai cheapest tiktok followers`);
       }
 
-      await react('✅');
-      const lines = ranked.slice(0, 10).map(s => {
+      if (isOwner) await react('✅');
+      mem.lastServices = ranked.slice(0, 5).map(s => s.id);
+      const lines = ranked.slice(0, 5).map(s => {
         const est = qty ? ` · ${qty} ≈ ${fmtKsh(Math.round(Number(s.coinsPer1000 || 0) * qty / 1000))}` : '';
         return `*${s.id}* ${s.name}\n${fmtKsh(s.coinsPer1000)}/1000${est} · min ${s.min} · max ${s.max}`;
       });
+      const intro = isOwner ? '' : pick(mem, [
+        `Sawa${mem.name ? ` ${mem.name}` : ''}, hizi ndizo bei za live 👇\n\n`,
+        `Nimekuangalia${mem.name ? ` ${mem.name}` : ''} — cheapest options ni hizi:\n\n`,
+        `Poa, hizi hapa 👇\n\n`,
+      ]);
       const footer = isOwner
         ? `\n\nOrder: ${p}smmai order ${qty || 1000} ${words.join(' ')} <link>`
-        : `\n\nOrder with your account here: ${SITE}/order\nTop up M-Pesa from KSh 50: ${SITE}/pay`;
-      return reply(`${lines.join('\n\n')}${footer}`);
+        : pick(mem, [
+          `\n\nYa kwanza ndiyo cheapest. Ukiwa tayari, order hapa: ${SITE}/order — ama niambie quantity nikuhesabie jumla.`,
+          `\n\nUnataka ngapi? Niambie quantity nikupe total, kisha una-order kwa ${SITE}/order`,
+          `\n\nBalance huna bado? Top up M-Pesa kuanzia KSh 50: ${SITE}/pay`,
+        ]);
+      return reply(`${intro}${lines.join('\n\n')}${footer}`, 'price');
     } catch (e) {
       await react('❌');
       return reply(isOwner
