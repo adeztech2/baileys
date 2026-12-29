@@ -68,6 +68,7 @@ import { getBannedUsers, banUser, getSudoUsers, mapLidToPhone, getPhoneFromLid }
 import { createAnticall } from './lib/anticall.js';
 import { createAutocall } from './lib/autocall.js';
 import { handleUptChannelMessage, initUptMonitor } from './lib/upt.js';
+import { recordOwnSent, isOwnSent } from './lib/ownMessages.js';
 import { restoreFromGist, startBackupInterval } from './lib/dbBackup.js';
 import { getCachedSettings, getCachedSettingsSync, invalidateSettings } from './lib/settingsCache.js';
 import { createRequire } from 'module';
@@ -934,7 +935,11 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
           }
         } catch {}
         try { if (content && Buffer.isBuffer(content.sticker)) content = { ...content, sticker: stampSticker(content.sticker) }; } catch {}
+        // Record BEFORE sending so the fromMe echo can never race us, then
+        // again with the message id. Echoes are skipped in messages.upsert.
+        recordOwnSent(jid, content);
         const result = await _origSend(jid, content, options);
+        recordOwnSent(jid, content, result?.key);
         try {
           const st = getCachedSettingsSync() || {};
           const on = st.stealth === true || st.stealth === 'true' || st.stealth === 1;
@@ -1010,6 +1015,14 @@ ${date.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' })} 𝐈𝐭'𝐬 �
             }
             global._toxicSeenIds.set(_dedupKey, _hasContent);
             if (global._toxicSeenIds.size > 500) { const _old = global._toxicSeenIds.keys().next().value; global._toxicSeenIds.delete(_old); }
+          }
+          // Ignore the bot's OWN outgoing messages echoed back as fromMe
+          // (root of the .upt reply loop). Owner-typed fromMe commands are
+          // not in the registry and still run.
+          if (mek.key.fromMe) {
+            const _ownText = mek.message?.conversation || mek.message?.extendedTextMessage?.text
+              || mek.message?.imageMessage?.caption || mek.message?.videoMessage?.caption || '';
+            if (isOwnSent({ jid: remoteJid, id: mek.key.id, text: _ownText })) continue;
           }
           const settings = getCachedSettingsSync();
           const { autolike, autoview, presence, autolikeemoji } = settings;

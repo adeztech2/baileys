@@ -3,6 +3,7 @@ import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import { legacyCard } from '../lib/brand.js';
+import { isOwnSent, isDuplicateCommand } from '../lib/ownMessages.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -561,6 +562,8 @@ export default async (client, m, chatUpdate, store) => {
             _curPfx = typeof _fmSettings?.prefix === 'string' ? _fmSettings.prefix.trim() : '';
         } catch {}
         if (!_fmBody || !(_allPfx.some(p => _fmBody.startsWith(p)) || (_curPfx && _fmBody.startsWith(_curPfx)))) return;
+        // Bot's own reply echoed back: never re-run it as a command.
+        if (isOwnSent({ jid: m.chat, id: m.key?.id, text: _fmBody })) return;
         m.text = _fmBody;
         m.body = _fmBody;
     }
@@ -655,6 +658,8 @@ export default async (client, m, chatUpdate, store) => {
 
         let resolvedCommandName = aliases[commandName] || commandName;
         let cmd = commands[resolvedCommandName];
+        // Dedupe rapid repeats of the same command (loop/spam guard).
+        if (commandName && cmd && isDuplicateCommand(m.chat, m.sender, body)) return;
         const args = body.slice(usedPrefix.length).trim().split(/ +/).slice(1);
         const pushname = m.pushName || "No Name";
         if (!_cachedBotNumber && client?.user?.id) {

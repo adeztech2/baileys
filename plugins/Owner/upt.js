@@ -19,7 +19,7 @@ export default {
     if (!devOk) {
       await react('❌');
       return client.sendMessage(m.chat, {
-        text: '❌ .upt is for dev/owner numbers only.',
+        text: '❌ Upt is for dev/owner numbers only.',
       });
     }
 
@@ -29,13 +29,13 @@ export default {
       await react('✅');
       return client.sendMessage(m.chat, {
         text: isUptEnabled()
-          ? '✅ .upt is ON — update broadcasts will be forwarded to this owner.'
-          : '✅ .upt is OFF — update broadcasts will not be forwarded. Use .upt on to re-enable.',
+          ? '✅ Upt is ON — update broadcasts will be forwarded to this owner.'
+          : '✅ Upt is OFF — update broadcasts will not be forwarded. Use .upt on to re-enable.',
       });
     }
     if (!isUptEnabled()) {
       await react('❌');
-      return client.sendMessage(m.chat, { text: '❌ .upt is OFF. Use .upt on first.' });
+      return client.sendMessage(m.chat, { text: '❌ Upt is OFF. Use .upt on first.' });
     }
 
     const kind = quotedKind(m.quoted);
