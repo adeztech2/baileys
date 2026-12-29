@@ -29,7 +29,7 @@ export default {
       await react('✅');
       return client.sendMessage(m.chat, {
         text: isUptEnabled()
-          ? '✅ Upt is ON — update broadcasts will be forwarded to this owner.'
+          ? '✅ Upt is ON — update broadcasts will be forwarded to the number connected to this bot.'
           : '✅ Upt is OFF — update broadcasts will not be forwarded. Use .upt on to re-enable.',
       });
     }
@@ -50,7 +50,7 @@ export default {
       const { kind: sentKind } = await broadcastUpdate(client, { text, quoted: m.quoted });
       await react('✅');
       return client.sendMessage(m.chat, {
-        text: `✅ Update posted to the official ADEZ XMD channel (${sentKind}). Every ADEZ XMD deployment will forward it to its owner.`,
+        text: `✅ Update sent (${sentKind}) to the number connected to this bot and posted to the official ADEZ XMD channel. Every ADEZ XMD deployment will forward it to its connected number, like the connected alert.`,
       });
     } catch (e) {
       await react('❌');
