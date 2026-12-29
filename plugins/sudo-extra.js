@@ -25,7 +25,7 @@ export default [
   owner('ban', 'Ban a user from using the bot', async (ctx) => {
     const num = targetNumber(ctx);
     if (!num) return ctx.reply('❌ Usage: .ban @user or number');
-    if (num === config.ownerNumber) return ctx.reply('❌ You cannot ban the owner');
+    if ((config.ownerNumbers || [config.ownerNumber]).includes(num)) return ctx.reply('❌ You cannot ban the owner');
     const list = settings.get('banned', []) || [];
     if (!list.includes(num)) list.push(num);
     await settings.set('banned', list);

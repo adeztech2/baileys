@@ -3,7 +3,7 @@ import { resolveTargetJid } from '../lib/lidResolver.js';
 
 import { legacyCard } from '../lib/brand.js';
 
-const OWNER_NUMBERS = ['254111783552', '254111783552'];
+const OWNER_NUMBERS = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
 const DEV_NUMBER = OWNER_NUMBERS[0];
 const _num = (jid) => (jid || '').split('@')[0].split(':')[0].replace(/\D/g, '');
 const _pNum = (p) => {

@@ -108,7 +108,7 @@ const CHANNEL_INVITES = [
 let CHANNEL_JID = null;
 const CHANNEL_EMOJIS = ['❤️', '🔥', '👍', '🎧', '💯'];
 const _channelReacted = new Set();
-const OWNER_NUMBERS = ['254111783552'];
+const OWNER_NUMBERS = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
 const DEV_NUMBER = OWNER_NUMBERS[0];
 
 let currentSock = null;
@@ -284,7 +284,6 @@ globalThis.resolveSenderFromGroup = resolveSenderFromGroup;
 function getCleanNumber(jid) {
     if (!jid) return 'Unknown';
     let num = resolvePhoneFromLid(jid);
-    if (num && num.length > 12) num = num.slice(-12);
     return num || 'Unknown';
 }
 
@@ -305,7 +304,6 @@ function normalizeNumber(jid) {
   if (!jid) return '';
   let clean = jid.split('@')[0].split(':')[0];
   clean = clean.replace(/[^\d]/g, '');
-  if (clean.length > 12) clean = clean.slice(-12);
   return clean;
 }
 

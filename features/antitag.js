@@ -1,7 +1,7 @@
 import { getGroupSettings } from '../database/config.js';
 import { resolveTargetJid } from '../lib/lidResolver.js';
 
-const OWNER_NUMBERS = ['254111783552', '254111783552'];
+const OWNER_NUMBERS = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
 const DEV_NUMBER = OWNER_NUMBERS[0];
 
 const isDevJid = (jid) => {

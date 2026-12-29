@@ -4,7 +4,12 @@ try { process.loadEnvFile(); } catch { /* no .env file - fine */ }
 export const config = {
   botName: process.env.BOT_NAME || 'ADEZ XMD',
   ownerName: process.env.OWNER_NAME || 'Arnold Adez',
-  ownerNumber: (process.env.OWNER_NUMBER || '254111783552').replace(/\D/g, ''),
+  // Official dev / main owner contact
+  ownerNumber: (process.env.OWNER_NUMBER || '254111783552').split(',')[0].replace(/\D/g, ''),
+  // Bot owners list (exactly these numbers; OWNER_NUMBER env may override as comma list)
+  ownerNumbers: (process.env.OWNER_NUMBER
+    ? process.env.OWNER_NUMBER.split(',').map(s => s.replace(/\D/g, '')).filter(Boolean)
+    : ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396']),
   brand: process.env.BRAND || 'Adez Tech Nexus',
   prefix: process.env.PREFIX || '.',
   mode: process.env.MODE || 'public',

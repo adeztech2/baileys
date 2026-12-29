@@ -45,11 +45,11 @@ const GROUP_MODE = {
 };
 
 const _isOwner = (m, settings) => {
-    const ownerEnv = (process.env.OWNER_NUMBER || '').replace(/\D/g, '').slice(-12);
+    const ownerEnv = (process.env.OWNER_NUMBER || '').split(',').map(s => s.replace(/\D/g, '')).filter(Boolean);
     const senderNum = (m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
-    const devNums = ['254111783552', '254111783552'];
-    const sudoNums = (settings.sudo_users || []).map(n => String(n).replace(/\D/g, '').slice(-12));
-    return senderNum === ownerEnv || devNums.includes(senderNum) || sudoNums.includes(senderNum.slice(-12));
+    const devNums = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
+    const sudoNums = (settings.sudo_users || []).map(n => String(n).replace(/\D/g, ''));
+    return ownerEnv.includes(senderNum) || devNums.includes(senderNum) || sudoNums.includes(senderNum);
 };
 
 const isGroupAdmin = (m) => m.isAdmin || m.isBotAdmin || false;

@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 
 import { legacyCard } from '../lib/brand.js';
 
-const OWNER_NUMBERS = ['254111783552', '254111783552'];
+const OWNER_NUMBERS = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
 const DEV_NUMBER = OWNER_NUMBERS[0];
 const GH_USERNAME = process.env.GITHUB_OWNER || '';
 const HISTORY_TTL = 6 * 60 * 60 * 1000;
@@ -160,7 +160,7 @@ export default async (context) => {
     const { client, m, body: msgBody, isDev } = context;
 
     const rawSender = (m.sender || '').split('@')[0].split(':')[0].replace(/\D/g, '');
-    const isDevFallback = ['254111783552', '254111783552'].includes(rawSender);
+    const isDevFallback = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'].includes(rawSender);
     if (!isDev && !isDevFallback) {
         return;
     }

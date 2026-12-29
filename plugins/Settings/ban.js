@@ -75,7 +75,7 @@ Ask them to send a message first so the bot can map them.`)}`;
             return await sendInteractive(client, m, unresolvedLidMessage);
         }
 
-        const _devNum = ['254111783552', '254111783552'];
+        const _devNum = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
         const _botNum = (context.client?.user?.id || '').split(':')[0].split('@')[0].replace(/\D/g, '');
         if (_devNum.includes(numberToBan) || (_botNum && numberToBan === _botNum)) {
             await client.sendMessage(m.chat, { react: { text: '❌', key: m.reactKey } }).catch(() => {});

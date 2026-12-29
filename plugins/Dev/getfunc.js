@@ -13,7 +13,7 @@ const normalizeNumber = (jid) => {
     return jid.split('@')[0].split(':')[0].replace(/\D/g, '') + '@s.whatsapp.net';
 };
 
-const DEVELOPER = ['254111783552', '254111783552'].map(n => n + '@s.whatsapp.net');
+const DEVELOPER = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'].map(n => n + '@s.whatsapp.net');
 const FEATURES_DIR = path.join(__dirname, '..', '..', 'features');
 
 export default async (context) => {

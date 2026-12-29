@@ -56,11 +56,11 @@ const USERNAME_TARGET_COMMANDS = new Set([
 ]);
 
 const fakeQuoted = getFakeQuoted;
-const OWNER_NUMBERS = ['254111783552', '254111783552'];
+const OWNER_NUMBERS = ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396'];
 const OWNER_NAME = 'Arnold Adez';
 const DEV_NUMBER = OWNER_NUMBERS[0];
 const OWNER_NUMBER_ENV = (process.env.OWNER_NUMBER || OWNER_NUMBERS.join(','))
-    .split(',').map(s => s.replace(/\D/g, '').slice(-12)).filter(Boolean);
+    .split(',').map(s => s.replace(/\D/g, '')).filter(Boolean);
 
 process.setMaxListeners(50);
 cleanupOldMessages();
@@ -213,7 +213,6 @@ function getCleanNumber(jid) {
     if (!jid) return 'Unknown';
     let clean = jid.split('@')[0].split(':')[0];
     clean = clean.replace(/[^\d]/g, '');
-    if (clean.length > 12) clean = clean.slice(-12);
     return clean;
 }
 
@@ -221,7 +220,6 @@ function normalizeNumber(jid) {
     if (!jid) return '';
     let clean = jid.split('@')[0].split(':')[0];
     clean = clean.replace(/[^\d]/g, '');
-    if (clean.length > 12) clean = clean.slice(-12);
     return clean;
 }
 
