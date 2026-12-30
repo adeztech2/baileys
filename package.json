@@ -1,22 +1,23 @@
 {
   "name": "adez-xmd",
   "version": "2.0.0",
-  "description": "ADEZ XMD — Fast, powerful WhatsApp bot.",
+  "description": "ADEZ XMD \u2014 Fast, powerful WhatsApp bot.",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node index.js",
     "prestart": "node patch-baileys.js",
-    "postinstall": "node lib/bootPatch-cli.mjs"
+    "postinstall": "node lib/bootPatch-cli.mjs",
+    "build": "echo ADEZ XMD build ok"
   },
   "engines": {
-    "node": "22.x"
+    "node": ">=20"
   },
   "dependencies": {
     "@ffmpeg-installer/ffmpeg": "1.1.0",
     "@hapi/boom": "^10.0.1",
     "@vitalets/google-translate-api": "^9.2.0",
-    "@whiskeysockets/baileys": "github:xhclintohn/Baileys#test",
+    "@whiskeysockets/baileys": "npm:toxic-baileys@1.9.9",
     "acrcloud": "^1.2.0",
     "async": "^3.2.6",
     "awesome-phonenumber": "^6.2.0",
