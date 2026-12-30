@@ -41,7 +41,7 @@ export default [
     await reply(`🔗 Pair your number here:\n${config.websiteUrl}`);
   }),
   cmd('script', 'Bot source code', async ({ reply }) => {
-    await reply('💻 Source: https://github.com/adeztech2/atd-xmd-v3');
+    await reply('💻 Source: https://github.com/adeztech2/baylies');
   }),
   cmd('feedback', 'Send feedback to owner', async (ctx) => {
     if (!ctx.query) return ctx.reply('❌ Usage: .feedback [message]');
@@ -62,7 +62,7 @@ export default [
     await ctx.reply('✅ Report sent to owner.');
   }),
   cmd('changelog', 'Recent bot updates', async ({ reply }) => {
-    const res = await fetch('https://api.github.com/repos/adeztech2/atd-xmd-v3/commits?per_page=8',
+    const res = await fetch('https://api.github.com/repos/adeztech2/baylies/commits?per_page=8',
       { headers: { 'User-Agent': 'ADEZ-XMD' }, signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
     const commits = await res.json();

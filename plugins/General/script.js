@@ -2,9 +2,9 @@ import { generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 
 import { legacyCard } from '../../lib/brand.js';
 
-const REPO_URL = 'https://github.com/adeztech2/atd-xmd-v3';
+const REPO_URL = 'https://github.com/adeztech2/baylies';
 const PAIRING_URL = 'https://www.adezxmd.nx.kg/';
-const API_URL = 'https://api.github.com/repos/adeztech2/atd-xmd-v3';
+const API_URL = 'https://api.github.com/repos/adeztech2/baylies';
 const CACHE_TTL = 10 * 60 * 1000;
 
 let repoCache = null; // { at: number, data: { stars, forks, createdAt, updatedAt, owner, htmlUrl } }

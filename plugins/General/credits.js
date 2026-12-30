@@ -34,7 +34,7 @@ xhclintohn, on top of the Baileys
 library and the Hisoka-Morou base.
 Full credit to the original authors.
 
-Repo: github.com/adeztech2/atd-xmd-v3
+Repo: github.com/adeztech2/baylies
 Pairing: https://www.adezxmd.nx.kg/`)}`;
 
     await client.sendMessage(m.chat, {

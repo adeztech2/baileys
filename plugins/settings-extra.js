@@ -66,7 +66,7 @@ export default [
     setTimeout(() => process.exit(0), 1000);
   }),
   owner('update', 'Check for bot updates on GitHub', async ({ reply }) => {
-    const res = await fetch('https://api.github.com/repos/adeztech2/atd-xmd-v3/commits/main', {
+    const res = await fetch('https://api.github.com/repos/adeztech2/baylies/commits/main', {
       headers: { 'User-Agent': 'ADEZ-XMD' }, signal: AbortSignal.timeout(20000),
     });
     if (!res.ok) throw new Error(`GitHub ${res.status}`);
