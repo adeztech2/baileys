@@ -19,7 +19,6 @@ const BOT = {
     autoai: 'Auto AI Reply',
     stealth: 'Stealth Mode',
     startmessage: 'Start Message',
-    smmai: 'SMM AI Client Support',
 };
 
 const GROUP = {
