@@ -54,7 +54,7 @@ export default {
         block('Stealth Mode', 'Auto-deletes commands and replies after 8s.', onoff(settings.stealth), `${prefix}stealth on/off`),
         '',
         section('Bot Control'),
-        block('Mode', 'Public = everyone; Private = owner/sudo only.', `⚙️ ${settings.mode || 'public'}`, `${prefix}mode public/private`),
+        block('Mode', 'Public = everyone; Private = owner/sudo only.', `⚙️ ${settings.mode || 'private'}`, `${prefix}mode public/private`),
         block('Prefix', 'The symbol before commands.', `⚙️ ${settings.prefix || '.'}`, `${prefix}prefix <symbol>`),
         block('Multi-Prefix', 'Accepts any prefix symbol ( . ! # / … ).', onoff(settings.multiprefix), `${prefix}multiprefix on/off`),
         block('Presence', 'What others see: online, typing or recording.', `⚙️ ${settings.presence || 'online'}`, `${prefix}presence online/typing/recording`),

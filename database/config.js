@@ -281,7 +281,7 @@ async function getSettings() {
     if (isCacheValid(cache.settings)) return cache.settings.data;
     const rows = await qAll('SELECT key, value FROM settings');
     const defaults = {
-        prefix: '.', mode: 'public', botname: 'ADEZ XMD', startmessage: true,
+        prefix: '.', mode: 'private', botname: 'ADEZ XMD', startmessage: true,
         chatbotpm: false, autoview: true, autoread: false, antidelete: false, stealth: false,
         autoai: false, toxicagent: false, anticall: false, autocall: false, antiviewonce: false
     };

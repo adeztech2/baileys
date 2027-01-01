@@ -12,7 +12,7 @@ export const config = {
     : ['254111783552', '254184273466', '2541186262049', '254107349826', '254101579396']),
   brand: process.env.BRAND || 'Adez Tech Nexus',
   prefix: process.env.PREFIX || '.',
-  mode: process.env.MODE || 'public',
+  mode: process.env.MODE || 'private',
   websiteUrl: process.env.WEBSITE_URL || 'https://www.adezxmd.nx.kg/',
   sessionId: process.env.SESSION_ID || '',
   pairNumber: (process.env.PAIR_NUMBER || '').replace(/\D/g, ''),

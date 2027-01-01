@@ -16,7 +16,7 @@ export default {
 
         const { categories, total } = await getCommandCategories();
         const pfx = prefix || '.';
-        const modeLabel = String(mode || 'public').replace(/^./, c => c.toUpperCase());
+        const modeLabel = String(mode || 'private').replace(/^./, c => c.toUpperCase());
 
         // Greeting tags the user who typed .menu2: "HEY @2547..." with a
         // real mention (LID senders resolved to their phone JID first).

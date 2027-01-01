@@ -93,7 +93,7 @@ npm start
 | `SESSION_ID` | ✅ | Session ID from https://www.adezxmd.nx.kg (sent to your own WhatsApp). `SESSION` is also accepted. |
 | `OWNER_NUMBER` | ✅ | Owner number(s) with country code, comma-separated, e.g. `254111783552` |
 | `PREFIX` | ❌ | Command prefix (default: `.`) |
-| `MODE` | ❌ | `public` or `private` (default: `public`) |
+| `MODE` | ❌ | `public` or `private` (default: `private`) |
 | `BOT_NAME` | ❌ | Bot name (default: `ADEZ XMD`) |
 | `OWNER_NAME` | ❌ | Owner display name (default: `Arnold Adez`) |
 | `BRAND` | ❌ | Brand name (default: `Adez Tech Nexus`) |

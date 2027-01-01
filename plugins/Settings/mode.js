@@ -33,13 +33,13 @@ ${body}`)}`;
             };
 
             const sendModeButtons = async (currentMode) => {
-                const bodyText = `Current: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()} — tap to switch`;
+                const bodyText = `Current: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'private').toUpperCase()} — tap to switch`;
                 const device = await getDeviceMode();
 
                 if (device === 'ios') {
                     return await client.sendMessage(m.chat, {
                         text: fmt('BOT MODE', [
-                            `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'public').toUpperCase()}`,
+                            `Active: ${MODES[currentMode]?.emoji || '🌐'} ${(currentMode || 'private').toUpperCase()}`,
                             ``,
                             `PUBLIC  — Everyone can use commands everywhere`,
                             `PRIVATE — Only you can use commands`,
@@ -71,7 +71,7 @@ ${body}`)}`;
 
             try {
                 const settings = await getSettings();
-                const current = (settings.mode || 'public').toLowerCase();
+                const current = (settings.mode || 'private').toLowerCase();
                 const input = (args[0] || '').toLowerCase();
 
                 if (MODES[input]) {
